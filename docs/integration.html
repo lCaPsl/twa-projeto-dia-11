@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PokéAPI integration: TWA Dia 11</title>
+  <link rel="stylesheet" href="assets/report.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="wrap">
+    <h1>PokéAPI integration report</h1>
+    <p class="lead">Full text of <code>docs/POKEAPI_INTEGRATION_REPORT.md</code>, with the paths the project loads now. The first integration note named <code>entities/Pokemon/</code> and <code>getJSON.js</code>. Those files are not what <code>main.js</code> loads. The behaviour in each section is unchanged.</p>
+
+    <h2>Summary</h2>
+    <p>Vue 3 and Vite. Pokémon data comes only from PokéAPI in the browser. There is no database, no project server, no new library, and no redesign of the screens beyond the folder move.</p>
+    <p><strong>What works:</strong> paginated list, detail by name or id, search form, loading, error, and empty states, the <code>manage</code> launcher, mocked API tests, and a production build of the modules.</p>
+
+    <h2>How it fits together</h2>
+    <pre><code>UI (List / Search / Detail / Create)
+  → features/pokemon/pokemon.api.js     (list, get, create, parseKey)
+  → features/pokemon/api/*               (config, list, get, parse, safe)
+  → shared/api/get-json.js               (fetch, timeout, abort, HTTP and JSON errors)
+  → https://pokeapi.co/api/v2</code></pre>
+    <table>
+      <thead><tr><th>What</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td>Base URL and <code>list</code> / <code>get</code> / <code>create</code></td><td><code>client/src/features/pokemon/pokemon.api.js</code>, then <code>api/config.js</code>, <code>api/list-pokemon.js</code>, <code>api/get-pokemon.js</code>, <code>api/local.js</code></td></tr>
+        <tr><td>HTTP</td><td><code>client/src/shared/api/get-json.js</code></td></tr>
+        <tr><td>Screens</td><td><code>PokemonListPage.vue</code>, <code>PokemonDetailPage.vue</code>, <code>PokemonSearchPage.vue</code>, <code>PokemonCreatePage.vue</code></td></tr>
+        <tr><td>Routes</td><td><code>/pokemon</code>, <code>/pokemon/search</code>, <code>/pokemon/new</code>, <code>/pokemon/:id</code></td></tr>
+      </tbody>
+    </table>
+    <p>The route parameter is <code>:id</code>. The value may be a name or a numeric id. <code>get</code> receives that value. The earlier note wrote <code>:name</code>; the router registers <code>:id</code>.</p>
+
+    <h2>Security</h2>
+    <ul class="clean">
+      <li>Fixed base URL in <code>features/pokemon/api/config.js</code>. User input is never a URL.</li>
+      <li><code>parseKey</code> cleans a name or an id before any request. An empty value, a non-positive id, or a value that could change the path is rejected.</li>
+      <li><code>safe.js</code> places the key in the path with <code>encodeURIComponent</code> (<code>/pokemon/</code>, <code>/pokemon-species/</code>, <code>/type/</code>).</li>
+      <li>Page size is capped. <code>DEFAULT_LIMIT</code> is 20. <code>MAX_LIMIT</code> is 50.</li>
+      <li>Only HTTPS sprites from known hosts: <code>raw.githubusercontent.com</code> under <code>/PokeAPI/sprites/</code>, or <code>pokeapi.co</code> when the path contains <code>/sprites/</code>.</li>
+      <li>The screens bind text with <code>{{ }}</code>. The Pokémon feature does not use <code>v-html</code>.</li>
+      <li>Abort plus a 10-second timeout. A later response does not replace a newer one.</li>
+    </ul>
+
+    <h2>Naming</h2>
+    <table>
+      <thead><tr><th>Name</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>list</code> / <code>get</code> / <code>parseKey</code></td><td>Same roles as Items: the page of records, one record, and the cleaned input.</td></tr>
+        <tr><td><code>pokemons</code> / <code>total</code></td><td>List state on the Pokémon screen. The name is not <code>items</code>.</td></tr>
+        <tr><td><code>/pokemon/search</code></td><td>Find by name or id. The screen is <code>PokemonSearchPage.vue</code>.</td></tr>
+        <tr><td><code>:id</code></td><td>Route key. The value is a name or a numeric id.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Files</h2>
+    <p>The integration first edited <code>getJSON.js</code>, <code>Pokemon/api.js</code>, <code>router.js</code>, <code>App.vue</code>, <code>Home.vue</code>, <code>package.json</code>, and <code>README.md</code>, and added <code>PokemonList.vue</code>, <code>PokemonDetail.vue</code>, <code>PokemonSearch.vue</code>, and the <code>manage</code> launchers. The project now loads these files:</p>
+    <ul class="clean">
+      <li><code>client/src/features/pokemon/pokemon.api.js</code> and <code>client/src/features/pokemon/api/</code></li>
+      <li><code>client/src/features/pokemon/pages/PokemonListPage.vue</code>, <code>PokemonDetailPage.vue</code>, <code>PokemonSearchPage.vue</code>, <code>PokemonCreatePage.vue</code></li>
+      <li><code>client/src/features/pokemon/components/PokemonForm.vue</code>, <code>PokemonListItem.vue</code>, <code>PokemonListPager.vue</code></li>
+      <li><code>client/src/features/pokemon/tests/</code>, run by <code>npm run test:pokemon-api</code></li>
+      <li><code>client/src/shared/api/get-json.js</code>, <code>client/src/router.js</code>, <code>client/src/App.vue</code>, <code>client/src/Home.vue</code></li>
+    </ul>
+    <p>Items is Diego Vilela’s entity. It is not a sample left beside Pokémon.</p>
+
+    <h2>Run</h2>
+    <pre><code>cd client &amp;&amp; npm run manage
+npm run test:pokemon-api
+npm run build</code></pre>
+    <p>Optional launchers, gitignored: <code>manage.cmd dev</code> on Windows, <code>./manage.sh dev</code> on Git Bash, WSL, macOS, or Linux. Also <code>manage.cmd test</code>, <code>manage.cmd build</code>, and <code>manage.cmd help</code>.</p>
+    <p>Application at <code>http://localhost:5173</code>: <code>/pokemon</code>, <code>/pokemon/search</code>, <code>/pokemon/pikachu</code>, and <code>/pokemon/new</code>.</p>
+
+    <h2>Tests and build</h2>
+    <table>
+      <thead><tr><th>Check</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td><code>npm run test:pokemon-api</code></td><td>Pass. 21 mocked tests: list, detail, local create, rejected keys, HTTP errors, abort, and timeout. The script is <code>node src/features/pokemon/tests/run.mjs</code>.</td></tr>
+        <tr><td><code>npm run build</code></td><td>The module transform completed (81 modules). Writing <code>client/dist</code> was denied by the folder permissions on this machine. The same build completed when the output directory was a temporary folder.</td></tr>
+        <tr><td>ESLint</td><td>Not configured in this repository.</td></tr>
+        <tr><td>Live PokéAPI</td><td>Manual, through <code>npm run manage</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Limits</h2>
+    <ul class="clean">
+      <li>The list is not free-text search. Name and id search is <code>/pokemon/search</code>.</li>
+      <li>There is no offline cache.</li>
+      <li>For M2, change the Pokémon URLs in <code>features/pokemon/api/</code>. The pages keep calling <code>list</code>, <code>get</code>, and <code>create</code>. That change is not done.</li>
+    </ul>
+
+    <h2>Checklist</h2>
+    <ul class="clean">
+      <li>The Vue and JavaScript architecture is unchanged: one feature module, shared HTTP, pages that do not hold URLs.</li>
+      <li>Pokémon data comes from PokéAPI only.</li>
+      <li>Pokémon URLs live under <code>features/pokemon/api/</code>. HTTP lives in <code>shared/api/get-json.js</code>.</li>
+      <li>List, detail, search, and create.</li>
+      <li>Input validation, abort, and timeout.</li>
+      <li><code>manage</code> launcher, via <code>npm run manage</code>.</li>
+      <li>Mocked tests pass. The production transform passes. The in-repo <code>dist</code> write did not, because of folder permissions.</li>
+    </ul>
+  </main>
+  <script src="assets/report.js"></script>
+</body>
+</html>

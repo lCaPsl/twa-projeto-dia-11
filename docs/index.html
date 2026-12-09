@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TWA Dia 11: Project report</title>
+  <link rel="stylesheet" href="assets/report.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="wrap">
+    <h1>Project report: structure and course criteria</h1>
+    <p class="lead">This report states what the group project implements, which Caderno criteria that implementation satisfies, and which criteria it does not. The sources are the repository README, <code>docs/POKEAPI_INTEGRATION_REPORT.md</code>, and the Caderno files <code>Projeto_M1</code>, <code>Projeto_M2</code>, and Fichas 04, 05, 09, and 11. The project is the Vue application for Tecnologias Web Avançadas, Licenciatura em Engenharia Informática, ISLA Gaia, 2026/27, lecturer David Vaz.</p>
+    <div class="stats">
+      <div class="stat"><b>M1 satisfied</b><span>Vue screens on the public PokéAPI. Weight 10%. Deadline 8 November 2026.</span></div>
+      <div class="stat"><b>M2 not satisfied</b><span>No Express or MongoDB server in the repository. Weight 15%. Deadline 6 December 2026.</span></div>
+      <div class="stat"><b>M3 not in scope</b><span>PWA, Canvas, and the two-page report. Weight 15%. Deadline 17 January 2027.</span></div>
+    </div>
+
+    <h2>What the project is</h2>
+    <p>The adopted theme is Pokédex &amp; teams. The public API is PokéAPI, base URL <code>https://pokeapi.co/api/v2/</code>. Four members each own one entity. This implementation applies the Caderno to Tiago Leite (22508572), entity Pokémon, endpoint <code>https://pokeapi.co/api/v2/pokemon/</code>, folder <code>client/src/features/pokemon/</code>. Moves, Items, and Abilities remain Pedro Silva, Diego Vilela, and Elber António. Those endpoints are not changed here. Milestone 1 for Pokémon is Vue screens over that public endpoint, with creates kept in memory. Milestone 2 for that same entity is not in the repository.</p>
+    <p class="note">The course sheets name files <code>client/src/entities/&lt;entidade&gt;/api.js</code>, <code>&lt;Entidade&gt;List.vue</code>, and <code>src/router.js</code>. Pokémon keeps that behaviour and those public URLs under <code>client/src/features/pokemon/</code>. Moves, Items, and Abilities stay in <code>client/src/entities/</code>. The mapping is on the Structure page.</p>
+
+    <h2>Pages in this report</h2>
+    <table>
+      <thead><tr><th>Page</th><th>Repository text it covers</th></tr></thead>
+      <tbody>
+        <tr><td><a href="readme.html">README</a></td><td>The root <code>README.md</code> in full: group, proposed themes, how to run, structure, calendar, who did what, and the AI declaration.</td></tr>
+        <tr><td><a href="integration.html">PokéAPI</a></td><td><code>POKEAPI_INTEGRATION_REPORT</code> in full, with the paths the project loads now.</td></tr>
+        <tr><td><a href="group.html">Group</a></td><td>Group, theme, and calendar, set out for the criteria.</td></tr>
+        <tr><td><a href="structure.html">Structure</a></td><td>Request path, folder ownership, and the route table.</td></tr>
+        <tr><td><a href="criteria.html">Criteria</a></td><td>Caderno checklists for M1, M2, and Fichas 04, 05, 09, and 11.</td></tr>
+        <tr><td><a href="declaration.html">AI declaration</a></td><td>The same declarations as the README, one table per member.</td></tr>
+      </tbody>
+    </table>
+    <footer>Open these files from <code>docs/</code>. The graded group page remains the root <code>README.md</code>, as M1 requires.</footer>
+  </main>
+  <script src="assets/report.js"></script>
+</body>
+</html>

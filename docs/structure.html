@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Structure: TWA Dia 11</title>
+  <link rel="stylesheet" href="assets/report.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="wrap">
+    <h1>Structure, routes, and how to run the project</h1>
+    <p class="lead">Requirements: Node.js 22 LTS, npm 10, and Git. <code>node_modules/</code> is gitignored.</p>
+    <pre><code>cd client
+npm install
+npm run manage           # Vite at http://localhost:5173
+npm run test:pokemon-api # mocked Pokémon API tests
+
+# Optional launchers, gitignored: manage.sh / manage.cmd / manage.ps1</code></pre>
+
+    <h2>Request path</h2>
+    <p class="note">A page does not build a PokéAPI URL. <code>useLoad</code> calls the feature module. That module is the only place that holds the entity URL. <code>get-json.js</code> performs the fetch.</p>
+    <div class="flow" role="img" aria-label="Page to useLoad to the feature API module to get-json.js to PokéAPI">
+      <svg viewBox="0 0 980 150">
+        <rect class="node accent" x="16" y="36" width="150" height="64" rx="2"></rect>
+        <text x="91" y="64" text-anchor="middle" font-size="13" font-weight="650">Page</text>
+        <text x="91" y="82" text-anchor="middle" font-size="11">*Page.vue</text>
+        <path class="edge" d="M166 68 H214"></path>
+        <rect class="node" x="214" y="36" width="150" height="64" rx="2"></rect>
+        <text x="289" y="64" text-anchor="middle" font-size="13" font-weight="650">useLoad</text>
+        <text x="289" y="82" text-anchor="middle" font-size="11">loading · error · ready</text>
+        <path class="edge" d="M364 68 H412"></path>
+        <rect class="node accent" x="412" y="36" width="170" height="64" rx="2"></rect>
+        <text x="497" y="64" text-anchor="middle" font-size="13" font-weight="650">feature API</text>
+        <text x="497" y="82" text-anchor="middle" font-size="11">list · get · create</text>
+        <path class="edge" d="M582 68 H630"></path>
+        <rect class="node" x="630" y="36" width="150" height="64" rx="2"></rect>
+        <text x="705" y="64" text-anchor="middle" font-size="13" font-weight="650">get-json.js</text>
+        <text x="705" y="82" text-anchor="middle" font-size="11">fetch, timeout, ApiError</text>
+        <path class="edge" d="M780 68 H828"></path>
+        <rect class="node" x="828" y="36" width="136" height="64" rx="2"></rect>
+        <text x="896" y="64" text-anchor="middle" font-size="13" font-weight="650">PokéAPI</text>
+        <text x="896" y="82" text-anchor="middle" font-size="11">api/v2</text>
+      </svg>
+    </div>
+
+    <h2>Folder ownership</h2>
+    <div class="layers">
+      <div class="stack">
+        <div class="band"><h3><strong>router.js</strong></h3><p>One route per screen. Pokémon routes point at <code>features/pokemon/pages/</code>. Items, Moves, and Abilities keep their original components under <code>entities/</code>. <code>/pokemon/new</code> and <code>/pokemon/search</code> are registered before <code>/pokemon/:id</code>.</p></div>
+        <div class="band"><h3><strong>shared/api/get-json.js</strong></h3><p>Fetch used by Pokémon only. Items, Moves, and Abilities keep <code>api/getJSON.js</code>. Pokémon list and detail screens import <code>useLoad.js</code> as it is.</p></div>
+        <div class="band"><h3><strong>features/pokemon/</strong></h3><p>Tiago Leite, 22508572. Endpoint <code>https://pokeapi.co/api/v2/pokemon/</code>. Pages, form, and HTTP module for the Caderno tasks this work performs. Published through <code>pokemon.api.js</code>.</p></div>
+        <div class="band"><h3><strong>entities/</strong></h3><p>Pedro Silva (Moves, <code>/move/</code>), Diego Vilela (Items, <code>/item/</code>, and <code>useLoad.js</code>), Elber António (Abilities, <code>/ability/</code>). Those folders stay on their original paths.</p></div>
+      </div>
+      <table>
+        <caption>Course filename and the file the project uses. Behaviour and public URLs are unchanged.</caption>
+        <thead><tr><th>Caderno name</th><th>Project path under <code>client/src/</code></th></tr></thead>
+        <tbody>
+          <tr><td><code>entities/Pokemon/api.js</code></td><td><code>features/pokemon/pokemon.api.js</code></td></tr>
+          <tr><td><code>PokemonList.vue</code></td><td><code>features/pokemon/pages/PokemonListPage.vue</code></td></tr>
+          <tr><td><code>PokemonDetail.vue</code></td><td><code>features/pokemon/pages/PokemonDetailPage.vue</code></td></tr>
+          <tr><td><code>Pokemon</code> form and <code>/new</code></td><td><code>components/PokemonForm.vue</code> and <code>pages/PokemonCreatePage.vue</code></td></tr>
+          <tr><td><code>router.js</code></td><td><code>router.js</code> (Pokémon routes only were changed)</td></tr>
+          <tr><td><code>api/getJSON.js</code></td><td><code>api/getJSON.js</code> for Items, Moves, and Abilities; <code>shared/api/get-json.js</code> for Pokémon</td></tr>
+          <tr><td><code>useLoad.js</code></td><td><code>useLoad.js</code></td></tr>
+          <tr><td><code>Home.vue</code></td><td><code>Home.vue</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Pokémon screens are named <code>*Page.vue</code>. The create screen is <code>PokemonCreatePage.vue</code>. Route names stay <code>pokemon-new</code>, <code>item-new</code>, <code>move-new</code>, and <code>ability-new</code>. Items, Moves, and Abilities stay in <code>entities/</code> and are part of the application. The project is JavaScript. The development logger remains at <code>client/src/entities/Pokemon/api/development/log.js</code> and is re-exported from <code>app/development/index.js</code>. The <code>server/</code> directory required from Aula 08 is absent.</p>
+
+    <h2>Routes</h2>
+    <p class="note">Registered in <code>client/src/router.js</code>. <code>/pokemon/new</code> and <code>/pokemon/search</code> are registered before <code>/pokemon/:id</code>. Navigation links are in <code>App.vue</code>.</p>
+    <table>
+      <thead><tr><th>URL</th><th>Route name</th><th>Page</th></tr></thead>
+      <tbody>
+        <tr><td><code>/</code></td><td><code>home</code></td><td><code>Home.vue</code></td></tr>
+        <tr><td><code>/pokemon</code></td><td><code>pokemon-list</code></td><td><code>PokemonListPage.vue</code></td></tr>
+        <tr><td><code>/pokemon/new</code></td><td><code>pokemon-new</code></td><td><code>PokemonCreatePage.vue</code></td></tr>
+        <tr><td><code>/pokemon/search</code></td><td><code>pokemon-search</code></td><td><code>PokemonSearchPage.vue</code></td></tr>
+        <tr><td><code>/pokemon/:id</code></td><td><code>pokemon-detail</code></td><td><code>PokemonDetailPage.vue</code></td></tr>
+        <tr><td><code>/moves</code>, <code>/moves/new</code>, <code>/moves/:id</code></td><td><code>moves-list</code>, <code>move-new</code>, <code>move-detail</code></td><td><code>MoveListPage</code>, <code>MoveCreatePage</code>, <code>MoveDetailPage</code></td></tr>
+        <tr><td><code>/items</code>, <code>/items/new</code>, <code>/items/:id</code></td><td><code>items-list</code>, <code>item-new</code>, <code>item-detail</code></td><td><code>ItemListPage</code>, <code>ItemCreatePage</code>, <code>ItemDetailPage</code></td></tr>
+        <tr><td><code>/abilities</code>, <code>/abilities/new</code>, <code>/abilities/:id</code></td><td><code>abilities-list</code>, <code>ability-new</code>, <code>ability-detail</code></td><td><code>AbilityListPage</code>, <code>AbilityCreatePage</code>, <code>AbilityDetailPage</code></td></tr>
+      </tbody>
+    </table>
+  </main>
+  <script src="assets/report.js"></script>
+</body>
+</html>

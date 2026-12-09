@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI declaration: TWA Dia 11</title>
+  <link rel="stylesheet" href="assets/report.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="wrap">
+    <h1>Generative-AI declaration</h1>
+    <p class="lead">The course requires this declaration in the README and in the report: what was generated, where it is, and how it was checked. The text below is the declaration in the root README. The “Where” lines name the current paths. The Items, Moves, and Abilities “What” lines keep the filenames from the original generation. The Pokémon row records the feature as it is now.</p>
+
+    <h2>Pokémon: Tiago Leite</h2>
+    <table>
+      <tbody>
+        <tr><th>What</th><td>Grok 4.7 (SpaceXAI), in Cursor, produced the current Pokémon feature: a paginated list, a detail page by name or id, a search page, and a create form. <code>pokemon.api.js</code> exposes <code>list</code>, <code>get</code>, <code>create</code>, and <code>parseKey</code>. The modules under <code>api/</code> call PokéAPI through <code>get-json.js</code>. <code>parseKey</code> accepts only a name slug or a positive id. Created records stay in memory and are marked local. Sprite URLs are limited to HTTPS on the known PokéAPI hosts.</td></tr>
+        <tr><th>Where</th><td><code>client/src/features/pokemon/</code> (pages, components, <code>pokemon.api.js</code>, <code>api/</code>, and <code>tests/</code>), the Pokémon routes in <code>client/src/router.js</code>, and <code>client/src/shared/api/get-json.js</code>.</td></tr>
+        <tr><th>How it was checked</th><td><code>npm run test:pokemon-api</code> passed 21 mocked tests (list, detail, local create, rejected keys, HTTP errors, abort, and timeout). Manual browser check: <code>/pokemon</code> (list), <code>/pokemon/new</code> (save, then the new detail), <code>/pokemon/search</code> for bulbasaur, and <code>/pokemon/bulbasaur</code> (description, evolutions, and base stats).</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Items: Diego Vilela</h2>
+    <table>
+      <tbody>
+        <tr><th>What</th><td>Claude (Anthropic) generated the Items entity and the <code>useLoad</code> composable, and updated the router and the home page.</td></tr>
+        <tr><th>Where</th><td><code>client/src/entities/items/</code>, <code>client/src/useLoad.js</code>, <code>client/src/router.js</code>, <code>client/src/Home.vue</code>, and the README section.</td></tr>
+        <tr><th>How it was checked</th><td><code>npm run build</code> completed without errors. The API module was tested with simulated PokéAPI responses. Manual browser check: list, page 2, detail, reload of the detail, the form at <code>/items/new</code>, and the back control.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Moves: Pedro Silva</h2>
+    <table>
+      <tbody>
+        <tr><th>What</th><td>The Copilot assistant in VS Code helped update the <code>moves</code> branch with <code>main</code>, resolve the merge, and keep the Moves and Abilities navigation. It also helped implement coloured type labels and a live search by partial name.</td></tr>
+        <tr><th>Where</th><td><code>client/src/App.vue</code>, <code>client/src/router.js</code>, and <code>client/src/entities/moves/</code>.</td></tr>
+        <tr><th>How it was checked</th><td>The author resolved the conflicts and finished the merge. <code>npm.cmd run build</code> in <code>client</code> completed without errors.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Abilities: Elber António</h2>
+    <table>
+      <tbody>
+        <tr><th>What</th><td>Claude (Anthropic) generated the Abilities entity (API module, list, detail, form, and create screen) and added the routes, the link in <code>App.vue</code>, and the link on the home page.</td></tr>
+        <tr><th>Where</th><td><code>client/src/entities/abilities/</code>, <code>client/src/router.js</code>, <code>client/src/App.vue</code>, <code>client/src/Home.vue</code>, and the Abilities section of the README.</td></tr>
+        <tr><th>How it was checked</th><td><code>npm run build</code> completed without errors. The API module was tested with simulated PokéAPI responses (list, page 2, detail, local item). Manual browser check: list, page 2, detail, reload, and <code>/abilities/new</code> through save and back. The new item appears first and is marked local. The console showed no errors.</td></tr>
+      </tbody>
+    </table>
+  </main>
+  <script src="assets/report.js"></script>
+</body>
+</html>

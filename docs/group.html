@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Group: TWA Dia 11</title>
+  <link rel="stylesheet" href="assets/report.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="wrap">
+    <h1>Group, theme, and calendar</h1>
+    <p class="lead">Taken from the root README. One entity per member, from the Vue screens (M1) through the model and endpoints (M2) to the report section (M3). Part B of the test asks each member about that member’s entity. Work in this repository applies those tasks to Tiago Leite’s row only.</p>
+
+    <h2>Members</h2>
+    <p class="note">Class: Dia.</p>
+    <table>
+      <caption>Public list endpoints as declared in the README. A single-item URL is the same path plus an id or a name.</caption>
+      <thead><tr><th>Member</th><th>Number</th><th>Entity</th><th>Public endpoint</th><th>Folder</th></tr></thead>
+      <tbody>
+        <tr><td>Tiago Leite</td><td>22508572</td><td>Pokémon</td><td><code>https://pokeapi.co/api/v2/pokemon/</code></td><td><code>client/src/features/pokemon/</code></td></tr>
+        <tr><td>Pedro Silva</td><td>22311779</td><td>Moves</td><td><code>https://pokeapi.co/api/v2/move/</code> and <code>…/move/1</code></td><td><code>client/src/entities/moves/</code></td></tr>
+        <tr><td>Diego Vilela</td><td>22505041</td><td>Items</td><td><code>https://pokeapi.co/api/v2/item/</code></td><td><code>client/src/entities/items/</code> and <code>client/src/useLoad.js</code></td></tr>
+        <tr><td>Elber António</td><td>22507915</td><td>Abilities</td><td><code>https://pokeapi.co/api/v2/ability/</code></td><td><code>client/src/entities/abilities/</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Theme</h2>
+    <table>
+      <thead><tr><th></th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Theme</td><td>Pokédex &amp; teams</td></tr>
+        <tr><td>Public API (M1)</td><td>PokéAPI</td></tr>
+        <tr><td>Base URL</td><td><code>https://pokeapi.co/api/v2/</code></td></tr>
+        <tr><td>Entities</td><td>Pokémon, Moves, Items, Abilities</td></tr>
+      </tbody>
+    </table>
+    <p>The README also publishes the course list of proposed themes (Pokédex, TV series, library, recipes, museum, weather, music, space launches, sports). A theme of the group’s own is accepted only when the public API allows CORS and requires no key, and only after the lecturer approves it. This project uses PokéAPI, which meets both conditions. The other themes were not adopted.</p>
+
+    <h2>Calendar</h2>
+    <table>
+      <caption>Weights and deadlines from the README.</caption>
+      <thead><tr><th>Milestone</th><th>Required work</th><th>Weight</th><th>Deadline</th></tr></thead>
+      <tbody>
+        <tr><td>M1</td><td>Vue on the public API: list, detail, form, routing. One entity per member.</td><td>10%</td><td>Sunday 8 November 2026</td></tr>
+        <tr><td>M2</td><td>The group API in Node, Express, and MongoDB, with relations. The Vue screens then call that API.</td><td>15%</td><td>Sunday 6 December 2026</td></tr>
+        <tr><td>M3</td><td>PWA, Canvas, a report of at most two pages, and the workshop presentation on 14 January.</td><td>15%</td><td>Sunday 17 January 2027</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Generative AI is allowed if the README and the report declare what was generated, where it is, and how it was checked. Those declarations are on the AI declaration page.</p>
+
+    <h2>Entity notes from the README</h2>
+    <h3>Items</h3>
+    <ul class="clean">
+      <li>The PokéAPI list returns only <code>name</code> and <code>url</code>. <code>items.api.js</code> reads the id from the URL. Detail requests <code>/item/{id}</code>.</li>
+      <li>The public API is read-only. The form stores a created item in <code>items.store.js</code>. The list marks it local. A reload clears it. In M2 the same form would POST to the group API.</li>
+    </ul>
+    <h3>Abilities</h3>
+    <ul class="clean">
+      <li>The list <code>/ability/?limit=20&amp;offset=N</code> returns only <code>name</code> and <code>url</code>. <code>abilities.api.js</code> reads the id from the URL. Detail requests <code>/ability/{id}</code>. The page number is in the query (<code>?page=</code>), so back, reload, and shared links keep the page.</li>
+      <li><code>create()</code> keeps new abilities in an in-memory array inside <code>abilities.api.js</code>. They appear first on page 1, marked local, and are lost on reload.</li>
+    </ul>
+  </main>
+  <script src="assets/report.js"></script>
+</body>
+</html>
