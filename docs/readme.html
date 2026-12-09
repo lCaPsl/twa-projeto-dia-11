@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>README: TWA Dia 11</title>
+  <link rel="stylesheet" href="assets/report.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="wrap">
+    <h1>TWA 2026/27: projeto · project template</h1>
+    <p class="lead">Tecnologias Web Avançadas · Licenciatura em Engenharia Informática · ISLA Gaia · 2026/27 · David Vaz (<a href="https://github.com/davidmgvaz">@davidmgvaz</a>). This page is the root <code>README.md</code> in full. The Markdown file stays at the repository root because milestone 1 requires it.</p>
+
+    <p><strong>PT</strong>: Repositório inicial do projeto de grupo. Criem o vosso a partir dele com <strong>Use this template</strong> (nome <code>twa-projeto-&lt;dia|noite&gt;-&lt;nn&gt;</code>, <strong>privado</strong>, com <code>davidmgvaz</code> como colaborador) e preencham a secção <strong>Grupo</strong> abaixo até <strong>domingo 18/10</strong>.</p>
+    <p><strong>EN</strong>: Starter repository for the group project. Create yours from it with <strong>Use this template</strong> (name it <code>twa-projeto-&lt;dia|noite&gt;-&lt;nn&gt;</code>, <strong>private</strong>, with <code>davidmgvaz</code> as collaborator) and fill in the <strong>Group</strong> section below by <strong>Sunday 18/10</strong>.</p>
+
+    <h2>Grupo · Group</h2>
+    <p><strong>Turma:</strong> Dia</p>
+    <table>
+      <thead>
+        <tr><th>Membro · Member</th><th>Nº</th><th>Entidade · Entity</th><th>Endpoints da API pública (lista · um item) · Public API endpoints (list · one item)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Tiago Leite</td><td>22508572</td><td>Pokémon</td><td><code>https://pokeapi.co/api/v2/pokemon/</code></td></tr>
+        <tr><td>Pedro Silva</td><td>22311779</td><td>Moves</td><td><code>https://pokeapi.co/api/v2/move/</code> + <code>https://pokeapi.co/api/v2/move/1</code></td></tr>
+        <tr><td>Diego Vilela</td><td>22505041</td><td>Items</td><td><code>https://pokeapi.co/api/v2/item/</code></td></tr>
+        <tr><td>Elber António</td><td>22507915</td><td>Abilities</td><td><code>https://pokeapi.co/api/v2/ability/</code></td></tr>
+      </tbody>
+    </table>
+    <p><strong>Uma entidade por membro</strong>, de ponta a ponta: ecrãs Vue (M1), modelo e endpoints (M2), secção do relatório (M3). As perguntas da parte B do teste são sobre a entidade de cada membro. · <strong>One entity per member</strong>, end to end: Vue screens (M1), model and endpoints (M2), report section (M3). The part B test questions are about that member's entity.</p>
+
+    <h2>Tema · Theme</h2>
+    <table>
+      <tbody>
+        <tr><th>Tema · Theme</th><td>Pokédex &amp; teams</td></tr>
+        <tr><th>API pública (M1) · Public API (M1)</th><td>PokéAPI</td></tr>
+        <tr><th>URL base da API · API base URL</th><td><code>https://pokeapi.co/api/v2/</code></td></tr>
+        <tr><th>Entidades (uma por membro) · Entities (one per member)</th><td>Pokémon · Moves · Items · Abilities</td></tr>
+      </tbody>
+    </table>
+    <p>Temas propostos (documentação · URL base) · Proposed themes (docs · base URL):</p>
+    <table>
+      <thead><tr><th>Tema · Theme</th><th>Entidades · Entities</th><th>API pública (M1) · Public API (M1)</th></tr></thead>
+      <tbody>
+        <tr><td>Pokédex e equipas · Pokédex &amp; teams</td><td>Pokémon · Treinador/Trainer · Equipa/Team · Torneio/Tournament · Troca/Trade</td><td><a href="https://pokeapi.co/">PokéAPI</a> · <code>https://pokeapi.co/api/v2/</code></td></tr>
+        <tr><td>Séries de TV · TV series</td><td>Série/Series · Episódio/Episode · Ator/Actor · Watchlist · Review</td><td><a href="https://www.tvmaze.com/api">TVMaze</a> · <code>https://api.tvmaze.com/</code></td></tr>
+        <tr><td>Biblioteca · Library</td><td>Livro/Book · Autor/Author · Leitor/Reader · Empréstimo/Loan · Editora/Publisher</td><td><a href="https://openlibrary.org/developers/api">Open Library</a> · <code>https://openlibrary.org/</code></td></tr>
+        <tr><td>Receitas · Recipes</td><td>Receita/Recipe · Ingrediente/Ingredient · Categoria/Category · Plano semanal/Weekly plan · Utilizador/User</td><td><a href="https://www.themealdb.com/api.php">TheMealDB</a> · <code>https://www.themealdb.com/api/json/v1/1/</code></td></tr>
+        <tr><td>Museu · Museum</td><td>Obra/Artwork · Artista/Artist · Exposição/Exhibition · Coleção/Collection · Visitante/Visitor</td><td><a href="https://api.artic.edu/docs/">Art Institute of Chicago</a> · <code>https://api.artic.edu/api/v1/</code></td></tr>
+        <tr><td>Meteorologia local · Local weather</td><td>Cidade/City · Estação/Station · Observação/Observation · Alerta/Alert · Utilizador/User</td><td><a href="https://open-meteo.com/en/docs">Open-Meteo</a> · <code>https://api.open-meteo.com/v1/</code></td></tr>
+        <tr><td>Música · Music</td><td>Artista/Artist · Álbum/Album · Faixa/Track · Playlist · Utilizador/User</td><td><a href="https://musicbrainz.org/doc/MusicBrainz_API">MusicBrainz</a> · <code>https://musicbrainz.org/ws/2/</code></td></tr>
+        <tr><td>Lançamentos espaciais · Space launches</td><td>Lançamento/Launch · Foguetão/Rocket · Agência/Agency · Missão/Mission · Plataforma/Pad</td><td><a href="https://ll.thespacedevs.com/docs/">Launch Library 2</a> · <code>https://ll.thespacedevs.com/2.3.0/</code> (15 pedidos/hora · 15 requests/hour)</td></tr>
+        <tr><td>Desporto · Sports</td><td>Equipa/Team · Jogador/Player · Jogo/Match · Liga/League · Época/Season</td><td><a href="https://www.thesportsdb.com/free_sports_api">TheSportsDB</a> · <code>https://www.thesportsdb.com/api/v1/json/3/</code> (chave de teste <code>3</code> · test key <code>3</code>)</td></tr>
+      </tbody>
+    </table>
+    <p><strong>PT</strong>: Escolham um tema da lista publicada no Moodle (<em>Temas do projeto</em>) ou proponham o vosso. Um tema próprio é aceite se a API pública <strong>permitir CORS</strong> e <strong>não exigir chave</strong>: ao entregar o URL do repositório no Moodle, escrevam o nome do tema e o URL da API no texto online da entrega; o docente aprova ou recusa no comentário de feedback. Até à aprovação, não contem com o tema.</p>
+    <p><strong>EN</strong>: Pick a theme from the list published on Moodle (<em>Project themes</em>) or propose your own. An own theme is accepted if the public API <strong>allows CORS</strong> and <strong>needs no key</strong>: when submitting the repository URL on Moodle, write the theme name and the API URL in the submission’s online text; the lecturer approves or refuses it in the feedback comment. Do not count on the theme until it is approved.</p>
+
+    <h2>Como correr · How to run</h2>
+    <pre><code>cd client
+npm install
+npm run manage           # live Vite · http://localhost:5173
+npm run test:pokemon-api # mocked API unit tests
+
+# Optional local launchers (gitignored): manage.sh / manage.cmd / manage.ps1</code></pre>
+    <p>Requisitos · Requirements: Node.js 22 LTS, npm 10, Git.</p>
+
+    <h2>Estrutura · Structure</h2>
+    <pre><code>client/src/
+├── main.js                         createApp(App).use(router).mount('#app')
+├── App.vue                         navegação + &lt;RouterView&gt; · navigation + &lt;RouterView&gt;
+├── router.js                       uma rota por ecrã · one route per screen
+├── Home.vue                        página inicial: tema, grupo · home page: theme, group
+├── useLoad.js                      loading | error | ready (Diego); o Pokémon importa-o
+├── api/getJSON.js                  fetch de Items, Moves e Abilities
+├── shared/api/get-json.js          fetch usado só pelo Pokémon
+├── features/pokemon/               pokemon.api.js + api/ + pages/ + components/ + tests/
+└── entities/
+    ├── moves/                      Pedro Silva: /move/
+    ├── items/                      Diego Vilela: /item/
+    └── abilities/                  Elber António: /ability/
+server/                             API Express + MongoDB, a partir da Aula 08 (M2) · from Aula 08 (M2)</code></pre>
+    <p><strong>Pokémon</strong> vive em <code>client/src/features/pokemon/</code>. As rotas <code>/pokemon</code>, <code>/pokemon/new</code>, <code>/pokemon/search</code> e <code>/pokemon/:id</code> estão no <code>router.js</code>. Items, Moves e Abilities continuam em <code>client/src/entities/</code> e nos mesmos URLs. · <strong>Pokémon</strong> lives in <code>client/src/features/pokemon/</code>. Those four routes are in <code>router.js</code>. Items, Moves, and Abilities stay under <code>client/src/entities/</code> and keep the same URLs.</p>
+
+    <h3>Porquê esta forma · Why this shape</h3>
+    <table>
+      <thead><tr><th>Pasta · Folder</th><th>Dona de quê · Owns</th><th>Não entra aqui · Does not belong here</th></tr></thead>
+      <tbody>
+        <tr><td><code>features/pokemon/</code></td><td>Páginas, componentes e o módulo HTTP do Pokémon. O endpoint fica em <code>pokemon.api.js</code>. · Pokémon pages, components, and HTTP module. The endpoint stays in <code>pokemon.api.js</code>.</td><td>Items, Moves e Abilities.</td></tr>
+        <tr><td><code>entities/</code></td><td>Ecrãs e endpoints de Moves, Items e Abilities, nos caminhos originais. · Moves, Items, and Abilities screens and endpoints, on their original paths.</td><td>As regras do Pokémon.</td></tr>
+        <tr><td><code>Home.vue</code></td><td>O ecrã <code>/</code>, que só apresenta o tema e o grupo. · The <code>/</code> screen: theme and group only.</td><td>Uma entidade.</td></tr>
+      </tbody>
+    </table>
+    <p>O ecrã Pokémon chama-se <code>*Page.vue</code> e a criação <code>PokemonCreatePage.vue</code>. O nome da rota continua <code>pokemon-new</code>. A entrada pública é <code>pokemon.api.js</code>. Items, Moves e Abilities não foram movidos. O Pokémon importa <code>useLoad.js</code> tal como está. O projeto é JavaScript. O logger continua em <code>client/src/entities/Pokemon/api/development/log.js</code> e é reexportado por <code>app/development/index.js</code>. · Pokémon screens are <code>*Page.vue</code> and the create screen is <code>PokemonCreatePage.vue</code>. The route name stays <code>pokemon-new</code>. The public module is <code>pokemon.api.js</code>. Items, Moves, and Abilities were not moved. Pokémon imports <code>useLoad.js</code> as it is. The project is JavaScript. The logger remains at <code>client/src/entities/Pokemon/api/development/log.js</code> and is re-exported from <code>app/development/index.js</code>.</p>
+
+    <h2>Calendário · Calendar</h2>
+    <table>
+      <thead><tr><th>Marco · Milestone</th><th>O quê · What</th><th>Peso · Weight</th><th>Prazo · Deadline</th></tr></thead>
+      <tbody>
+        <tr><td><strong>M1</strong></td><td>Vue sobre a API pública: lista, detalhe, formulário, routing, um ecrã por membro · Vue over the public API: list, detail, form, routing, one screen per member</td><td>10%</td><td>dom. · Sun 08/11/2026</td></tr>
+        <tr><td><strong>M2</strong></td><td>API própria Node + Express + MongoDB, uma entidade por membro, com relações; o frontend passa a usá-la · the group API, one entity per member, with relations; the frontend switches to it</td><td>15%</td><td>dom. · Sun 06/12/2026</td></tr>
+        <tr><td><strong>M3</strong></td><td>PWA + Canvas + relatório ≤ 2 páginas + apresentação no workshop de 14/01 · PWA + Canvas + report ≤ 2 pages + presentation at the 14/01 workshop</td><td>15%</td><td>dom. · Sun 17/01/2027</td></tr>
+      </tbody>
+    </table>
+    <p><strong>IA generativa · Generative AI:</strong> permitida no projeto com <strong>declaração obrigatória</strong> no README e no relatório (o que, onde, como foi verificado). · allowed in the project with a <strong>mandatory declaration</strong> in the README and the report (what, where, how it was checked).</p>
+
+    <h2>Quem fez o quê · Who did what</h2>
+    <table>
+      <thead><tr><th>Membro · Member</th><th>Entidade · Entity</th><th>Pasta · Folder</th></tr></thead>
+      <tbody>
+        <tr><td>Tiago Leite</td><td>Pokémon</td><td><code>client/src/features/pokemon/</code></td></tr>
+        <tr><td>Pedro Silva</td><td>Moves</td><td><code>client/src/entities/moves/</code></td></tr>
+        <tr><td>Diego Vilela</td><td>Items</td><td><code>client/src/entities/items/</code> + <code>client/src/useLoad.js</code></td></tr>
+        <tr><td>Elber António</td><td>Abilities</td><td><code>client/src/entities/abilities/</code></td></tr>
+      </tbody>
+    </table>
+    <h3>Notas sobre Items · Notes on Items</h3>
+    <ul class="clean">
+      <li>A lista da PokéAPI só devolve <code>name</code> e <code>url</code>; o <code>api.js</code> extrai o id do <code>url</code> e o detalhe vai a <code>/item/{id}</code>.</li>
+      <li>A API é só de leitura: o formulário guarda numa lista local em memória (<code>localStore.js</code>) e os itens criados aparecem na lista marcados como <em>local</em> (perdem-se ao recarregar). No M2 o mesmo formulário passa a fazer POST à API do grupo.</li>
+    </ul>
+    <h3>Notas sobre Abilities · Notes on Abilities</h3>
+    <ul class="clean">
+      <li>A lista da PokéAPI (<code>/ability/?limit=20&amp;offset=N</code>) só devolve <code>name</code> e <code>url</code>; o <code>api.js</code> extrai o id do <code>url</code> e o detalhe vai a <code>/ability/{id}</code>. A página fica no URL (<code>?page=</code>), por isso back, reload e links partilháveis funcionam.</li>
+      <li>A API é só de leitura: o formulário (<code>/abilities/new</code>) guarda num array em memória dentro do <code>api.js</code> (<code>create()</code>) e as habilidades criadas aparecem à frente da lista, na página 1, marcadas como <em>(local)</em> (perdem-se ao recarregar). No M2 as mesmas funções <code>list</code>, <code>get</code> e <code>create</code> passam a falar com a API do grupo.</li>
+    </ul>
+
+    <h2>Declaração de IA · AI declaration</h2>
+    <h3>Pokémon (Tiago Leite)</h3>
+    <ul class="clean">
+      <li><strong>O quê · What:</strong> Grok 4.7 (SpaceXAI), no Cursor, deixou a feature Pokémon no estado atual: lista paginada, detalhe por nome ou id, pesquisa e formulário de criação. <code>pokemon.api.js</code> expõe <code>list</code>, <code>get</code>, <code>create</code> e <code>parseKey</code>. Os módulos em <code>api/</code> chamam a PokéAPI através de <code>get-json.js</code>. <code>parseKey</code> aceita só um nome ou um id positivo. O que o formulário cria fica em memória e é marcado como local. Os sprites ficam limitados a HTTPS nos hosts conhecidos da PokéAPI. · Grok 4.7 (SpaceXAI), in Cursor, produced the current Pokémon feature: paginated list, detail by name or id, search, and create form. <code>pokemon.api.js</code> exposes <code>list</code>, <code>get</code>, <code>create</code>, and <code>parseKey</code>. The <code>api/</code> modules call PokéAPI through <code>get-json.js</code>. <code>parseKey</code> accepts only a name slug or a positive id. Created records stay in memory and are marked local. Sprite URLs stay on HTTPS and on the known PokéAPI hosts.</li>
+      <li><strong>Onde · Where:</strong> <code>client/src/features/pokemon/</code> (páginas, componentes, <code>pokemon.api.js</code>, <code>api/</code> e <code>tests/</code>), as rotas Pokémon em <code>client/src/router.js</code> e <code>client/src/shared/api/get-json.js</code>.</li>
+      <li><strong>Como foi verificado · How it was checked:</strong> <code>npm run test:pokemon-api</code> passou 28 testes simulados (lista, detalhe, criação local, critérios M1, arranque sem <code>node_modules</code> no Git, chaves rejeitadas, erros HTTP, abort e timeout). Teste manual no browser: <code>/pokemon</code>, <code>/pokemon/new</code> (guardar e abrir o detalhe), <code>/pokemon/search</code> com bulbasaur, e <code>/pokemon/bulbasaur</code>.</li>
+    </ul>
+    <h3>Items (Diego Vilela)</h3>
+    <ul class="clean">
+      <li><strong>O quê · What:</strong> Claude (Anthropic) gerou a entidade Items e o composable <code>useLoad</code>, e atualizou <code>router.js</code> e <code>Home.vue</code>.</li>
+      <li><strong>Onde · Where:</strong> <code>client/src/entities/items/*</code>, <code>client/src/useLoad.js</code>, <code>client/src/router.js</code>, <code>client/src/Home.vue</code> e esta secção do README.</li>
+      <li><strong>Como foi verificado · How it was checked:</strong> <code>npm run build</code> sem erros, <code>api.js</code> testada com respostas simuladas da PokéAPI e teste manual no browser (lista, página 2, detalhe, reload do detalhe, formulário em <code>/items/new</code> e botão voltar).</li>
+    </ul>
+    <h3>Moves (Pedro Silva)</h3>
+    <p>Moves e integração com <code>main</code>.</p>
+    <ul class="clean">
+      <li><strong>O quê · What:</strong> O assistente de IA do Copilot no VS Code ajudou a atualizar a branch <code>moves</code> com as alterações da <code>main</code> e a resolver o merge, preservando a navegação e as rotas de Moves e Abilities. Também ajudou a implementar etiquetas coloridas para os tipos dos moves e uma pesquisa em tempo real por nome parcial.</li>
+      <li><strong>Onde · Where:</strong> <code>client/src/App.vue</code>, <code>client/src/router.js</code> e <code>client/src/entities/moves/</code> (etiquetas de tipo e pesquisa em tempo real).</li>
+      <li><strong>Como foi verificado · How it was checked:</strong> O utilizador resolveu os conflitos e concluiu o merge. <code>npm.cmd run build</code> foi executado na pasta <code>client</code> e terminou sem erros.</li>
+    </ul>
+    <h3>Abilities (Elber António)</h3>
+    <ul class="clean">
+      <li><strong>O quê · What:</strong> Claude (Anthropic) gerou a entidade Abilities (<code>api.js</code>, <code>AbilitiesList.vue</code>, <code>AbilityDetail.vue</code>, <code>AbilityForm.vue</code>, <code>AbilityNew.vue</code>) e acrescentou as rotas ao <code>router.js</code>, o link à <code>App.vue</code> e o link da entidade à <code>Home.vue</code>.</li>
+      <li><strong>Onde · Where:</strong> <code>client/src/entities/abilities/*</code>, <code>client/src/router.js</code>, <code>client/src/App.vue</code>, <code>client/src/Home.vue</code> e a secção Abilities deste README.</li>
+      <li><strong>Como foi verificado · How it was checked:</strong> <code>npm run build</code> sem erros e <code>api.js</code> testada com respostas simuladas da PokéAPI (lista, página 2, detalhe, item local). Teste manual no browser: lista, página 2, detalhe, reload do detalhe e <code>/abilities/new</code> → guardar → back (o item novo aparece primeiro, marcado como local), consola sem erros.</li>
+    </ul>
+  </main>
+  <script src="assets/report.js"></script>
+</body>
+</html>
