@@ -1,12 +1,13 @@
 ﻿#!/usr/bin/env node
 /**
  * Ensure client node_modules (esp. vite) exist before npm run scripts.
- * Safe to run repeatedly; exits 0 when ready.
+ * Also clear broken local .vite / .vite-temp caches that Windows may lock.
  */
-import { existsSync } from 'node:fs'
+import { existsSync, rmSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
 
 const clientRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 const vitePkg = join(clientRoot, 'node_modules', 'vite', 'package.json')
@@ -21,27 +22,47 @@ function ready() {
   return hasVite && existsSync(vuePkg) && existsSync(pluginPkg)
 }
 
-if (ready()) {
-  process.exit(0)
+function clearLocalViteCaches() {
+  for (const name of ['.vite', '.vite-temp']) {
+    const dir = join(clientRoot, 'node_modules', name)
+    if (!existsSync(dir)) continue
+    try {
+      rmSync(dir, { recursive: true, force: true })
+    } catch {
+      // Controlled Folder Access may block deletes; cacheDir is outside repo.
+    }
+  }
+  const externalCache = join(tmpdir(), 'twa-projeto-dia-11-vite')
+  try {
+    mkdirSync(externalCache, { recursive: true })
+  } catch {
+    // ignore
+  }
 }
 
-console.log('Missing client dependencies — running npm install…')
-const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-const result = spawnSync(npmCmd, ['install'], {
-  cwd: clientRoot,
-  stdio: 'inherit',
-  shell: process.platform === 'win32',
-  env: process.env,
-})
-
-if (result.status !== 0) {
-  console.error('npm install failed; cannot start without vite/vue.')
-  process.exit(result.status ?? 1)
-}
+clearLocalViteCaches()
 
 if (!ready()) {
-  console.error('Dependencies still incomplete after npm install (vite/vue/@vitejs/plugin-vue).')
-  process.exit(1)
+  console.log('Missing client dependencies — running npm install…')
+  const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm'
+  const result = spawnSync(npmCmd, ['install'], {
+    cwd: clientRoot,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+    env: process.env,
+  })
+
+  if (result.status !== 0) {
+    console.error('npm install failed; cannot start without vite/vue.')
+    process.exit(result.status ?? 1)
+  }
+
+  if (!ready()) {
+    console.error(
+      'Dependencies still incomplete after npm install (vite/vue/@vitejs/plugin-vue).',
+    )
+    process.exit(1)
+  }
 }
 
 process.exit(0)
