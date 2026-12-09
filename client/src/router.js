@@ -22,7 +22,7 @@ const routes = [
   { path: '/items', name: 'items-list', component: ItemsList },
   { path: '/items/new', name: 'item-new', component: ItemNew },
   { path: '/items/:id', name: 'item-detail', component: ItemDetail },
-  // Pokémon (Tiago): /new and /search before /:id
+  // Pokémon (Tiago): /pokemon/new e /pokemon/search têm de vir antes de /pokemon/:id. /pokemon/new and /pokemon/search must come before /pokemon/:id
   { path: '/pokemon', name: 'pokemon-list', component: PokemonList },
   { path: '/pokemon/new', name: 'pokemon-new', component: PokemonCreate },
   { path: '/pokemon/search', name: 'pokemon-search', component: PokemonSearch },
