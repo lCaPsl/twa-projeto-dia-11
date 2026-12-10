@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "strict": true,
+    "noEmit": true,
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM"],
+    "skipLibCheck": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "useUnknownInCatchVariables": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": [
+    "src/entities/pokemon/schema.js",
+    "src/entities/pokemon/map.js",
+    "../client/src/features/pokemon/api/get-pokemon.js",
+    "../client/src/features/pokemon/api/list-pokemon.js",
+    "../client/src/features/pokemon/api/write-pokemon.js",
+    "../client/src/features/pokemon/api/parse-key.js",
+    "../client/src/shared/api/get-json.js"
+  ]
+}
