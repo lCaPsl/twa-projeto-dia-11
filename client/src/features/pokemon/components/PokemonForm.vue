@@ -1,10 +1,15 @@
 <script setup>
 // PokemonForm.vue: draft, v-model modifiers, HTML and computed validation, one emit('save').
-// The page decides what create() does with the draft.
+// The page decides create vs update. Server 400 errors appear beside the field.
 defineOptions({ name: 'PokemonForm' })
 
-import { computed, reactive } from 'vue'
-import { isSafeName, parseKey } from '../pokemon.api.js'
+import { computed, reactive, watch } from 'vue'
+import { TYPE_PATTERN, formFromStored, parseKey } from '../pokemon.api.js'
+
+const props = defineProps({
+  initial: { type: Object, default: null },
+  serverErrors: { type: Object, default: () => ({}) },
+})
 
 const emit = defineEmits(['save'])
 
@@ -13,18 +18,27 @@ const form = reactive({
   type: '',
   height: null,
   weight: null,
-  description: '',
 })
 
+function applyInitial(src) {
+  if (!src) return
+  form.name = src.name ?? ''
+  form.type = src.types?.[0] ?? src.type ?? ''
+  form.height = formFromStored(src.height) // stored decimetres to the metres field
+  form.weight = formFromStored(src.weight) // stored hectograms to the kilograms field
+}
+
+watch(() => props.initial, applyInitial, { immediate: true })
+
 const errors = computed(() => {
-  const e = {}
+  const e = { ...props.serverErrors }
   try {
     parseKey(form.name)
   } catch (err) {
     e.name = err.message
   }
   const type = form.type.trim().toLowerCase()
-  if (type && (!isSafeName(type) || /^\d+$/.test(type))) {
+  if (type && !TYPE_PATTERN.test(type)) {
     e.type = 'Use a type name such as fire, or leave it empty.'
   }
   if (typeof form.height === 'number' && !Number.isNaN(form.height) && form.height < 0) {
@@ -35,22 +49,25 @@ const errors = computed(() => {
   }
   return e
 })
-const isValid = computed(() => Object.keys(errors.value).length === 0)
+const isValid = computed(() => {
+  const client = { ...errors.value }
+  for (const key of Object.keys(props.serverErrors || {})) delete client[key]
+  return Object.keys(client).length === 0
+})
 
-function submit() {
+function handleSubmit() {
   if (!isValid.value) return
   emit('save', {
     name: form.name.trim(),
     type: form.type.trim(),
     height: form.height,
     weight: form.weight,
-    description: form.description.trim(),
   })
 }
 </script>
 
 <template>
-  <form @submit.prevent="submit">
+  <form @submit.prevent="handleSubmit">
     <label>
       Name
       <input v-model.trim="form.name" name="name" required minlength="1" autocomplete="off" />
@@ -75,11 +92,6 @@ function submit() {
       <small v-if="errors.weight">{{ errors.weight }}</small>
     </label>
 
-    <label>
-      Description
-      <textarea v-model.trim="form.description" name="description" rows="3" />
-    </label>
-
     <button type="submit" :disabled="!isValid">Save</button>
   </form>
 </template>
@@ -87,7 +99,7 @@ function submit() {
 <style scoped>
 form { display: grid; gap: .75rem; max-width: 28rem; }
 label { display: grid; gap: .25rem; color: #222; }
-input, textarea {
+input {
   padding: .35rem .5rem;
   border: 1px solid #ddd;
   background: none;

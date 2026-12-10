@@ -1,6 +1,8 @@
-// get-json.js: fetch used by the Pokémon list and detail calls.
+// @ts-check
+// get-json.js: fetch used by the Pokémon group API calls.
 // Ficha 11 verbs (GET, POST, PUT, DELETE) share one request path.
 // The optional second argument keeps AbortSignal and the 10s timeout.
+// JSON comes back as unknown. Callers parse it with the Pokémon schema.
 
 import { createLogger } from '../../app/development/index.js'
 
@@ -8,16 +10,37 @@ const log = createLogger('http', { core: true })
 
 const DEFAULT_TIMEOUT_MS = 10_000
 
+/**
+ * @typedef {{ signal?: AbortSignal, timeoutMs?: number }} RequestOptions
+ * @typedef {{ error?: string, errors?: Record<string, string> | null }} ErrorBody
+ */
+
 export class ApiError extends Error {
+  /**
+   * @param {number} status
+   * @param {unknown} body
+   * @param {string} url
+   */
   constructor(status, body, url) {
-    super(body?.error ?? `HTTP ${status}`)
+    const record = body && typeof body === 'object' ? /** @type {ErrorBody} */ (body) : null
+    super(record?.error ?? `HTTP ${status}`)
     this.name = 'ApiError'
+    /** @type {number} */
     this.status = status
-    this.errors = body?.errors ?? null
+    /** @type {Record<string, string> | null} */
+    this.errors = record?.errors ?? null
+    /** @type {string} */
     this.url = url
   }
 }
 
+/**
+ * @param {string} method
+ * @param {string} url
+ * @param {unknown} [body]
+ * @param {RequestOptions} [options]
+ * @returns {Promise<unknown>}
+ */
 async function request(method, url, body, { signal, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(new Error('Request timeout')), timeoutMs)
@@ -48,6 +71,7 @@ async function request(method, url, body, { signal, timeoutMs = DEFAULT_TIMEOUT_
       throw new Error('Invalid JSON response')
     }
 
+    /** @type {unknown} */
     let data
     try {
       data = await res.json()
@@ -58,7 +82,8 @@ async function request(method, url, body, { signal, timeoutMs = DEFAULT_TIMEOUT_
     log.log('http:ok', { status: res.status, url, body: data })
     return data
   } catch (err) {
-    if (err?.name === 'AbortError' || controller.signal.aborted) {
+    const name = err instanceof Error ? err.name : ''
+    if (name === 'AbortError' || controller.signal.aborted) {
       const reason = controller.signal.reason
       const msg = reason instanceof Error ? reason.message : 'Request aborted'
       const abortErr = new Error(msg)
@@ -66,7 +91,8 @@ async function request(method, url, body, { signal, timeoutMs = DEFAULT_TIMEOUT_
       log.log('http:abort', { url, reason: msg })
       throw abortErr
     }
-    log.error('http:fail', { url, reason: err?.message || err })
+    const message = err instanceof Error ? err.message : String(err)
+    log.error('http:fail', { url, reason: message })
     if (err instanceof TypeError) throw new Error('Network error: API unavailable')
     throw err
   } finally {
@@ -75,7 +101,32 @@ async function request(method, url, body, { signal, timeoutMs = DEFAULT_TIMEOUT_
   }
 }
 
+/**
+ * @param {string} url
+ * @param {RequestOptions} [options]
+ * @returns {Promise<unknown>}
+ */
 export const getJSON = (url, options) => request('GET', url, undefined, options)
+
+/**
+ * @param {string} url
+ * @param {unknown} body
+ * @param {RequestOptions} [options]
+ * @returns {Promise<unknown>}
+ */
 export const postJSON = (url, body, options) => request('POST', url, body, options)
+
+/**
+ * @param {string} url
+ * @param {unknown} body
+ * @param {RequestOptions} [options]
+ * @returns {Promise<unknown>}
+ */
 export const putJSON = (url, body, options) => request('PUT', url, body, options)
+
+/**
+ * @param {string} url
+ * @param {RequestOptions} [options]
+ * @returns {Promise<unknown>}
+ */
 export const deleteJSON = (url, options) => request('DELETE', url, undefined, options)

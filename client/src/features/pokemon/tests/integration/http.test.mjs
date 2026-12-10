@@ -1,7 +1,7 @@
 // Integration: the shared HTTP helper, with fetch mocked.
 import assert from 'node:assert/strict'
 import { test, get, getJSON, postJSON, setFetch } from '../support/harness.mjs'
-import { POKE_HOST, jsonResponse, textResponse } from '../support/fixtures.mjs'
+import { jsonResponse, textResponse } from '../support/fixtures.mjs'
 
 test('reports http 404', async () => {
   setFetch(async () => jsonResponse({}, 404))
@@ -26,21 +26,21 @@ test('sends json on post and keeps field errors', async () => {
     }
   })
   await assert.rejects(
-    () => postJSON(`${POKE_HOST}pokemon`, { name: '' }),
+    () => postJSON('/api/pokemon', { name: '' }),
     (err) => err.status === 400 && err.errors?.name === 'required' && /HTTP 400/.test(err.message),
   )
 })
 
 test('reports invalid json', async () => {
   setFetch(async () => textResponse())
-  await assert.rejects(() => getJSON(`${POKE_HOST}pokemon/1`), /Invalid JSON/)
+  await assert.rejects(() => getJSON('/api/pokemon/1'), /Invalid JSON/)
 })
 
 test('reports a network failure', async () => {
   setFetch(async () => {
     throw new TypeError('Failed to fetch')
   })
-  await assert.rejects(() => getJSON(`${POKE_HOST}pokemon/1`), /Network error/)
+  await assert.rejects(() => getJSON('/api/pokemon/1'), /Network error/)
 })
 
 test('stops when the request is aborted', async () => {
@@ -53,7 +53,7 @@ test('stops when the request is aborted', async () => {
         reject(error)
       })
     }))
-  const pending = getJSON(`${POKE_HOST}pokemon/1`, { signal: controller.signal })
+  const pending = getJSON('/api/pokemon/1', { signal: controller.signal })
   controller.abort()
   await assert.rejects(pending, (err) => err.name === 'AbortError')
 })
@@ -68,7 +68,7 @@ test('stops when the request times out', async () => {
       })
     }))
   await assert.rejects(
-    () => getJSON(`${POKE_HOST}pokemon/1`, { timeoutMs: 30 }),
+    () => getJSON('/api/pokemon/1', { timeoutMs: 30 }),
     (err) => err.name === 'AbortError' && /timeout/i.test(err.message),
   )
 })

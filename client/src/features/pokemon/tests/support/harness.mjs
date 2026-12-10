@@ -28,12 +28,14 @@ export function resetFetch() {
 const api = await import(apiUrl)
 const http = await import(httpUrl)
 
-export const { list, get, parseKey, create } = api
+export const { list, get, parseKey, create, update, remove } = api
 export const { getJSON, postJSON } = http
 
-export function assertOnlyPokeApiHost(host) {
+export const API_BASE = '/api/pokemon'
+
+export function assertGroupApi(urlPrefix = API_BASE) {
   for (const [url] of fetchCalls) {
-    assert.ok(String(url).startsWith(host), `expected PokeAPI host, got: ${url}`)
+    assert.ok(String(url).startsWith(urlPrefix), `expected ${urlPrefix}, got: ${url}`)
   }
 }
 

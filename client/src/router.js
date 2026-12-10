@@ -9,6 +9,7 @@ import PokemonList from './features/pokemon/pages/PokemonListPage.vue'
 import PokemonDetail from './features/pokemon/pages/PokemonDetailPage.vue'
 import PokemonSearch from './features/pokemon/pages/PokemonSearchPage.vue'
 import PokemonCreate from './features/pokemon/pages/PokemonCreatePage.vue'
+import PokemonEdit from './features/pokemon/pages/PokemonEditPage.vue'
 import MovesList from './entities/moves/views/MovesList.vue'
 import MoveDetail from './entities/moves/views/MoveDetail.vue'
 import MoveNew from './entities/moves/views/MoveNew.vue'
@@ -22,10 +23,11 @@ const routes = [
   { path: '/items', name: 'items-list', component: ItemsList },
   { path: '/items/new', name: 'item-new', component: ItemNew },
   { path: '/items/:id', name: 'item-detail', component: ItemDetail },
-  // Pokémon (Tiago): /pokemon/new e /pokemon/search têm de vir antes de /pokemon/:id. /pokemon/new and /pokemon/search must come before /pokemon/:id
+  // Pokémon (Tiago): /pokemon/new, /pokemon/search e /pokemon/:id/edit têm de vir antes de /pokemon/:id. /pokemon/new, /pokemon/search and /pokemon/:id/edit must come before /pokemon/:id
   { path: '/pokemon', name: 'pokemon-list', component: PokemonList },
   { path: '/pokemon/new', name: 'pokemon-new', component: PokemonCreate },
   { path: '/pokemon/search', name: 'pokemon-search', component: PokemonSearch },
+  { path: '/pokemon/:id/edit', name: 'pokemon-edit', component: PokemonEdit },
   { path: '/pokemon/:id', name: 'pokemon-detail', component: PokemonDetail },
   // Moves (Pedro)
   { path: '/moves', name: 'moves-list', component: MovesList },

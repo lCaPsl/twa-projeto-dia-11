@@ -13,7 +13,7 @@ const router = useRouter()
 const search = ref('')
 const error = ref(null)
 
-function submit() {
+function handleSubmit() {
   error.value = null
   try {
     const key = parseKey(search.value)
@@ -29,8 +29,8 @@ function submit() {
 <template>
   <p><RouterLink to="/pokemon">← Pokémon</RouterLink></p>
   <h2>Search</h2>
-  <p class="status">Find a Pokémon by name (e.g. bulbasaur) or ID (e.g. 1).</p>
-  <form @submit.prevent="submit">
+  <p class="status">Find a Pokémon by name (e.g. bulbasaur) or by its id.</p>
+  <form @submit.prevent="handleSubmit">
     <label>
       Name or ID
       <input v-model="search" type="text" name="search" autocomplete="off" />

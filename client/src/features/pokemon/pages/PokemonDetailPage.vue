@@ -2,8 +2,8 @@
 // PokemonDetailPage.vue: simple detail layout (nav palette, no fill backgrounds).
 defineOptions({ name: 'PokemonDetailPage' })
 
-import { computed } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { computed, ref } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useLoad } from '../../../useLoad.js'
 import {
   get,
@@ -11,26 +11,24 @@ import {
   formatName,
   heightMeters,
   weightKg,
-  isSafeName,
   loadFailure,
+  remove,
 } from '../pokemon.api.js'
 import { createLogger } from '../../../app/development/index.js'
 
 const log = createLogger('PokemonDetail')
 
 const route = useRoute()
+const router = useRouter()
 const id = computed(() => route.params.id)
+const deleteError = ref('')
 
 const { status, error, data: pokemon, reload } = useLoad(async (signal) => {
   const key = id.value
   log.log('ui:detail-load', { path: route.fullPath, id: key })
   try {
     const result = await get(key, { signal })
-    log.log('ui:detail-ready', {
-      id: result.id,
-      name: result.name,
-      evolutions: result.evolutions?.length,
-    })
+    log.log('ui:detail-ready', { id: result.id, name: result.name })
     return result
   } catch (err) {
     const message = loadFailure(err, signal)
@@ -44,15 +42,17 @@ const { status, error, data: pokemon, reload } = useLoad(async (signal) => {
   }
 }, id)
 
-function stageLink(value) {
-  if (!isSafeName(value)) return undefined
-  return { name: 'pokemon-detail', params: { id: value } }
-}
+const hasStats = computed(() => (pokemon.value?.stats ?? []).some((stat) => stat.value != null))
 
-function showArrow(index) {
-  const stages = pokemon.value?.evolutions
-  if (!stages || index >= stages.length - 1) return false
-  return stages[index + 1].evolvesFrom === stages[index].name
+async function handleDelete() {
+  deleteError.value = ''
+  if (!window.confirm('Delete this Pokémon?')) return
+  try {
+    await remove(pokemon.value.id)
+    router.push({ name: 'pokemon-list' })
+  } catch (err) {
+    deleteError.value = err?.message || 'Could not delete'
+  }
 }
 </script>
 
@@ -67,7 +67,7 @@ function showArrow(index) {
   <article v-else class="detail">
     <header class="hero">
       <div class="hero-left">
-        <h2 class="title">{{ formatName(pokemon.name) }} <small v-if="pokemon.local">(local)</small></h2>
+        <h2 class="title">{{ formatName(pokemon.name) }}</h2>
         <div class="sprites">
           <img v-if="pokemon.sprite" :src="pokemon.sprite" :alt="formatName(pokemon.name)" />
           <img
@@ -80,67 +80,24 @@ function showArrow(index) {
 
       <div class="hero-right">
         <div class="hero-meta">
-          <span class="id">{{ formatId(pokemon.id) }}</span>
+          <span class="id">{{ formatId(pokemon.id, pokemon.pokeNumber) }}</span>
           <span v-for="t in pokemon.types" :key="t" class="tag">{{ formatName(t) }}</span>
         </div>
-
-        <p v-if="pokemon.description" class="desc">{{ pokemon.description }}</p>
+        <p class="actions">
+          <RouterLink :to="{ name: 'pokemon-edit', params: { id: pokemon.id } }">Edit</RouterLink>
+          ·
+          <button type="button" class="linkish" @click="handleDelete">Delete</button>
+        </p>
+        <p v-if="deleteError" class="status">{{ deleteError }}</p>
 
         <dl class="attrs">
           <dt>Height</dt><dd>{{ heightMeters(pokemon.height) }}</dd>
           <dt>Weight</dt><dd>{{ weightKg(pokemon.weight) }}</dd>
-          <dt>Catch Rate</dt>
-          <dd v-if="pokemon.captureRate != null">{{ pokemon.captureRate }} ({{ pokemon.catchPercent }}%)</dd>
-          <dd v-else>n/a</dd>
-          <dt>Gender</dt>
-          <dd v-if="!pokemon.gender || pokemon.gender.genderless">Genderless</dd>
-          <dd v-else>♂ {{ pokemon.gender.male }}% · ♀ {{ pokemon.gender.female }}%</dd>
         </dl>
-
-        <p v-if="pokemon.weaknesses?.length" class="weak">
-          <span class="label">Weakness</span>
-          <span v-for="w in pokemon.weaknesses" :key="w" class="tag">{{ formatName(w) }}</span>
-        </p>
       </div>
     </header>
 
-    <div class="grid">
-      <section>
-        <h3>Evolutions</h3>
-        <div class="evo">
-          <template v-for="(evo, i) in pokemon.evolutions || []" :key="evo.name">
-            <div class="evo-stage">
-              <component
-                :is="stageLink(evo.name) ? RouterLink : 'span'"
-                class="evo-item"
-                :class="{ current: evo.name === pokemon.name }"
-                :to="stageLink(evo.name)"
-              >
-                <img v-if="evo.sprite" :src="evo.sprite" :alt="formatName(evo.name)" />
-                <span>{{ formatName(evo.name) }}</span>
-                <small v-if="evo.minLevel != null">Level {{ evo.minLevel }}</small>
-                <small v-else-if="evo.item">{{ formatName(evo.item) }}</small>
-              </component>
-              <div v-if="evo.forms?.length" class="evo-forms">
-                <component
-                  v-for="form in evo.forms"
-                  :key="form.name"
-                  :is="stageLink(form.name) ? RouterLink : 'span'"
-                  class="evo-item"
-                  :class="{ current: form.name === pokemon.name }"
-                  :to="stageLink(form.name)"
-                >
-                  <img v-if="form.sprite" :src="form.sprite" :alt="formatName(form.name)" />
-                  <span>{{ formatName(form.name) }}</span>
-                </component>
-              </div>
-            </div>
-            <span v-if="showArrow(i)" class="evo-arrow" aria-hidden="true">→</span>
-          </template>
-        </div>
-      </section>
-
-      <section>
+    <section v-if="hasStats">
         <h3>Base Stats</h3>
         <ul class="stats">
           <li v-for="s in pokemon.stats" :key="s.key">
@@ -149,8 +106,7 @@ function showArrow(index) {
           </li>
         </ul>
         <p class="total"><span>Total</span><strong>{{ pokemon.statsTotal }}</strong></p>
-      </section>
-    </div>
+    </section>
   </article>
 </template>
 
@@ -158,10 +114,8 @@ function showArrow(index) {
 /* Palette from global nav: text #222, accent #5b1f2e, muted #666, line #ddd */
 .back { margin-bottom: .75rem; }
 .back a,
-.evo-item,
 .detail a { color: #5b1f2e; text-decoration: none; }
-.back a:hover,
-.evo-item:hover { text-decoration: underline; }
+.back a:hover { text-decoration: underline; }
 
 .detail { display: flex; flex-direction: column; gap: 1.5rem; }
 
@@ -185,6 +139,11 @@ function showArrow(index) {
   margin-bottom: .75rem;
 }
 .id { color: #666; font-weight: 600; }
+.actions { margin: 0 0 .75rem; }
+.actions a,
+.linkish { color: #5b1f2e; text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.actions a:hover,
+.linkish:hover { text-decoration: underline; }
 
 .tag {
   color: #5b1f2e;
@@ -192,14 +151,6 @@ function showArrow(index) {
   border-radius: 999px;
   padding: .15rem .55rem;
   font-size: .8rem;
-}
-
-.desc {
-  margin: 0 0 1rem;
-  padding-left: .75rem;
-  border-left: 2px solid #5b1f2e;
-  color: #666;
-  line-height: 1.45;
 }
 
 .attrs {
@@ -211,15 +162,7 @@ function showArrow(index) {
 .attrs dt { color: #666; }
 .attrs dd { margin: 0; color: #222; }
 
-.weak { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0; }
-.weak .label { font-size: .8rem; color: #666; font-weight: 600; margin-right: .15rem; }
-
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-}
-.grid h3 {
+.detail h3 {
   margin: 0 0 .75rem;
   font-size: 1.05rem;
   color: #222;
@@ -227,23 +170,7 @@ function showArrow(index) {
   border-bottom: 1px solid #ddd;
 }
 
-.evo { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
-.evo-stage,
-.evo-forms { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
-.evo-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: .25rem;
-  padding: .35rem;
-  min-width: 5rem;
-}
-.evo-item.current { font-weight: 600; text-decoration: underline; }
-.evo-item img { width: 64px; height: 64px; image-rendering: pixelated; }
-.evo-item small { color: #666; }
-.evo-arrow { color: #666; }
-
-.stats { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .5rem; }
+.stats { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .5rem; max-width: 24rem; }
 .stats li {
   display: grid;
   grid-template-columns: 1fr max-content;
@@ -267,6 +194,5 @@ function showArrow(index) {
   .hero { grid-template-columns: 1fr; }
   .title { text-align: left; }
   .sprites { justify-content: flex-start; }
-  .grid { grid-template-columns: 1fr; }
 }
 </style>

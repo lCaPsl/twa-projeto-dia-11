@@ -9,4 +9,23 @@ import { tmpdir } from 'node:os'
 export default defineConfig({
   plugins: [vue()],
   cacheDir: join(tmpdir(), 'twa-projeto-dia-11-vite'),
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    strictPort: true,
+    fs: {
+      allow: [join(import.meta.dirname, '..')],
+    },
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
+  preview: {
+    fs: {
+      allow: [join(import.meta.dirname, '..')],
+    },
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
 })

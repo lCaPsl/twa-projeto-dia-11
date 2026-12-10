@@ -1,10 +1,8 @@
-// M1 checklist for Pokémon: the API contract and the screen files that implement it.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { test, list, get, create, fetchCalls, setFetch } from '../support/harness.mjs'
-import { POKE_HOST, jsonResponse } from '../support/fixtures.mjs'
+import { test, create, fetchCalls } from '../support/harness.mjs'
 
 const pokemonRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const srcRoot = path.resolve(pokemonRoot, '../..')
@@ -13,28 +11,10 @@ function source(relativeToSrc) {
   return readFileSync(path.join(srcRoot, relativeToSrc), 'utf8')
 }
 
-test('create rejects an unsafe name and does not call fetch', () => {
-  assert.throws(() => create({ name: '../admin' }), /valid name/)
-  assert.throws(() => create({ name: '' }), /Enter/)
+test('create rejects an unsafe name and does not call fetch', async () => {
+  await assert.rejects(() => create({ name: '../admin' }), /valid name/)
+  await assert.rejects(() => create({ name: '' }), /Enter/)
   assert.equal(fetchCalls.length, 0)
-})
-
-test('list and get return the created pokemon as local', async () => {
-  const id = create({ name: 'm1-local', type: 'fire', description: 'checklist' })
-  const saved = await get(String(id))
-  assert.equal(saved.local, true)
-  assert.equal(saved.name, 'm1-local')
-  assert.equal(fetchCalls.length, 0)
-
-  setFetch(async () => jsonResponse({
-    count: 1,
-    results: [{ name: 'bulbasaur', url: `${POKE_HOST}pokemon/1/` }],
-  }))
-  const page = await list(1)
-  assert.equal(page.page, 1)
-  assert.equal(page.results[0].id, id)
-  assert.equal(page.results[0].local, true)
-  assert.equal(page.results[0].name, 'm1-local')
 })
 
 test('the list screen has the three states, Retry, useLoad, and a keyed detail link', () => {
@@ -59,6 +39,8 @@ test('the detail screen loads the route id and can retry', () => {
   assert.match(detail, /useLoad/)
   assert.match(detail, /route\.params\.id/)
   assert.match(detail, /@click="reload"/)
+  assert.match(detail, /pokemon-edit/)
+  assert.match(detail, /handleDelete/)
   assert.doesNotMatch(detail, /v-html/)
   assert.doesNotMatch(detail, /pokeapi\.co/)
 })
@@ -66,6 +48,7 @@ test('the detail screen loads the route id and can retry', () => {
 test('the form validates, emits save once, and the create page calls create', () => {
   const form = source('features/pokemon/components/PokemonForm.vue')
   const page = source('features/pokemon/pages/PokemonCreatePage.vue')
+  const edit = source('features/pokemon/pages/PokemonEditPage.vue')
   assert.match(form, /reactive\(/)
   assert.match(form, /v-model\.trim="form\.name"/)
   assert.match(form, /v-model\.number="form\.height"/)
@@ -73,18 +56,22 @@ test('the form validates, emits save once, and the create page calls create', ()
   assert.match(form, /const isValid = computed/)
   assert.match(form, /emit\('save'/)
   assert.match(form, /required/)
-  assert.match(page, /create\(draft\)/)
+  assert.match(form, /serverErrors/)
+  assert.match(page, /await create\(draft\)/)
   assert.match(page, /name: 'pokemon-detail'/)
-  assert.match(page, /@save="onSave"/)
+  assert.match(page, /@save="handleSave"/)
+  assert.match(edit, /await update\(/)
 })
 
-test('the router exposes list, new, and detail, and the nav links to the list', () => {
+test('the router exposes list, new, edit, and detail, and the nav links to the list', () => {
   const router = source('router.js')
   const app = source('App.vue')
   const newAt = router.indexOf("path: '/pokemon/new'")
+  const editAt = router.indexOf("path: '/pokemon/:id/edit'")
   const detailAt = router.indexOf("path: '/pokemon/:id'")
   assert.match(router, /path: '\/pokemon'/)
   assert.ok(newAt > -1 && detailAt > newAt, '/pokemon/new must be registered before /pokemon/:id')
+  assert.ok(editAt > -1 && editAt < detailAt, '/pokemon/:id/edit must be registered before /pokemon/:id')
   assert.match(app, /to="\/pokemon"/)
 })
 
@@ -97,3 +84,16 @@ test('dependencies stay out of git and the client can start with npm run dev', (
   assert.equal(typeof pkg.scripts.manage, 'string')
   assert.doesNotMatch(pkg.scripts.dev, /node_modules/)
 })
+
+test('the Pokémon feature talks to /api/pokemon and has no PokéAPI URL', () => {
+  const api = source('features/pokemon/pokemon.api.js')
+  const config = source('features/pokemon/api/config.js')
+  const vite = readFileSync(path.join(srcRoot, '../vite.config.js'), 'utf8')
+  assert.match(config, /\/api\/pokemon/)
+  assert.match(api, /update/)
+  assert.match(api, /remove/)
+  assert.doesNotMatch(config, /pokeapi\.co/)
+  assert.match(vite, /proxy/)
+  assert.match(vite, /localhost:3000/)
+})
+

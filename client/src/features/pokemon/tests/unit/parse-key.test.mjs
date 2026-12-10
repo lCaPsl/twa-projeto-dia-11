@@ -6,6 +6,7 @@ test('accepts a trimmed name or a positive id', () => {
   assert.equal(parseKey('  Bulbasaur '), 'bulbasaur')
   assert.equal(parseKey('25'), '25')
   assert.equal(parseKey('mr-mime'), 'mr-mime')
+  assert.equal(parseKey('64f1a2b3c4d5e6f7a8b9c0d1'), '64f1a2b3c4d5e6f7a8b9c0d1')
 })
 
 test('rejects an empty search', () => {

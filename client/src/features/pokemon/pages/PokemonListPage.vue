@@ -5,7 +5,7 @@ defineOptions({ name: 'PokemonListPage' })
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useLoad } from '../../../useLoad.js'
-import { list, PAGE_SIZE, loadFailure } from '../pokemon.api.js'
+import { list, loadFailure, pageNumber } from '../pokemon.api.js'
 import { createLogger } from '../../../app/development/index.js'
 import PokemonListItem from '../components/PokemonListItem.vue'
 import PokemonListPager from '../components/PokemonListPager.vue'
@@ -16,13 +16,7 @@ const route = useRoute()
 const router = useRouter()
 
 /** 1-based page from ?page= (default 1). */
-const page = computed(() => {
-  const n = Number(route.query.page)
-  if (!Number.isSafeInteger(n) || n < 1 || n > 10000) return 1
-  return n
-})
-
-const offset = computed(() => (page.value - 1) * PAGE_SIZE)
+const page = computed(() => pageNumber(route.query.page) ?? 1) // missing or out of range becomes page 1
 
 function queryPageText() {
   const raw = route.query.page
@@ -40,7 +34,7 @@ function canonicalPageQuery() {
 }
 
 function goToPage(nextPage) {
-  const p = Math.max(1, nextPage)
+  const p = Math.max(1, nextPage) // a page number never goes below 1
   if (p <= 1) {
     router.push({ name: 'pokemon-list' })
     return
@@ -49,7 +43,7 @@ function goToPage(nextPage) {
 }
 
 const { status, error, data, reload } = useLoad(async (signal) => {
-  log.log('ui:list-load', { path: route.fullPath, page: page.value, offset: offset.value })
+  log.log('ui:list-load', { path: route.fullPath, page: page.value })
   canonicalPageQuery()
   try {
     const pageData = await list(page.value, signal)
@@ -78,9 +72,13 @@ const total = computed(() => (typeof data.value?.count === 'number' ? data.value
 const totalPages = computed(() => data.value?.pages ?? 1)
 const outOfRange = computed(() => status.value === 'ready' && page.value > totalPages.value)
 const rangeLabel = computed(() => {
-  if (total.value === 0) return `0 of 0 · page ${page.value}/${totalPages.value}`
-  const end = Math.min(offset.value + PAGE_SIZE, total.value)
-  return `${offset.value + 1}-${end} of ${total.value} · page ${page.value}/${totalPages.value}`
+  const listed = data.value
+  const count = listed?.count ?? 0
+  const current = listed?.page ?? page.value
+  const pages = listed?.pages ?? 1
+  const shown = listed?.results?.length ?? 0
+  if (count === 0) return `0 of 0 · page ${current}/${pages}`
+  return `${shown} of ${count} · page ${current}/${pages}` // counts from the list response; the server owns the skip
 })
 </script>
 
@@ -103,7 +101,6 @@ const rangeLabel = computed(() => {
         :key="pokemon.id ?? pokemon.name"
         :id="pokemon.id ?? pokemon.name"
         :name="pokemon.name"
-        :local="pokemon.local === true"
       />
     </ul>
     <PokemonListPager :page="page" :total-pages="totalPages" :range-label="rangeLabel" />

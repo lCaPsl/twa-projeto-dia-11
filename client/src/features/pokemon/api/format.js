@@ -1,6 +1,12 @@
 // Display helpers. UI formatting only. No network.
-export function formatId(id) {
-  return '#' + String(id).padStart(3, '0')
+import { POKEDEX_PATTERN, formFromStored } from '../../../../../server/src/entities/pokemon/schema.js'
+
+export function formatId(id, pokeNumber) {
+  const n = pokeNumber ?? id
+  if (typeof n === 'number' || POKEDEX_PATTERN.test(String(n))) {
+    return '#' + String(n).padStart(3, '0')
+  }
+  return '#' + String(id ?? '').slice(-6)
 }
 
 export function formatName(name) {
@@ -11,27 +17,16 @@ export function formatName(name) {
     .join(' ')
 }
 
-function decimetres(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return null
-  return Math.round(value * 10)
-}
-
 /** PokéAPI stores height in decimetres. The form collects metres. */
-export function heightFromMeters(meters) {
-  return decimetres(meters)
-}
-
 export function heightMeters(height) {
-  if (typeof height !== 'number' || !Number.isFinite(height)) return 'n/a'
-  return (height / 10).toFixed(1) + ' m'
+  const metres = formFromStored(height)
+  if (metres == null) return 'n/a'
+  return metres.toFixed(1) + ' m' // stored decimetres back to metres, one decimal place
 }
 
 /** PokéAPI stores weight in hectograms. The form collects kilograms. */
-export function weightFromKg(kg) {
-  return decimetres(kg)
-}
-
 export function weightKg(weight) {
-  if (typeof weight !== 'number' || !Number.isFinite(weight)) return 'n/a'
-  return (weight / 10).toFixed(1) + ' kg'
+  const kilograms = formFromStored(weight)
+  if (kilograms == null) return 'n/a'
+  return kilograms.toFixed(1) + ' kg' // stored hectograms back to kilograms, one decimal place
 }

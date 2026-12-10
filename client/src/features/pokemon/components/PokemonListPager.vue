@@ -11,6 +11,7 @@ defineProps({
 
 <template>
   <p class="pager">
+    <!-- page - 1 is the previous page; page 2 drops ?page= so the list URL stays /pokemon -->
     <RouterLink
       v-if="page > 1"
       class="pager-link"
@@ -20,6 +21,7 @@ defineProps({
 
     <span class="status">{{ rangeLabel }}</span>
 
+    <!-- page + 1 is the next page -->
     <RouterLink
       v-if="page < totalPages"
       class="pager-link"

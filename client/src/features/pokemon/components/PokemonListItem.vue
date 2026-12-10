@@ -1,18 +1,18 @@
 <script setup>
-// One row on the Pokémon list. The name is the route key for the detail screen.
+// One row on the Pokémon list. The route key stays the document id.
 defineOptions({ name: 'PokemonListItem' })
+
+import { formatName } from '../pokemon.api.js'
 
 defineProps({
   id: { type: [Number, String], required: true },
   name: { type: String, required: true },
-  local: { type: Boolean, default: false },
 })
 </script>
 
 <template>
   <li>
-    <RouterLink :to="{ name: 'pokemon-detail', params: { id } }">{{ name }}</RouterLink>
-    <em v-if="local"> · local</em>
+    <RouterLink :to="{ name: 'pokemon-detail', params: { id } }">{{ formatName(name) }}</RouterLink>
   </li>
 </template>
 

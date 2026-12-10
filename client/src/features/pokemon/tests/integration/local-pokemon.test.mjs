@@ -1,45 +1,50 @@
-// Integration: a Pokémon created in the form stays in memory for this session.
 import assert from 'node:assert/strict'
-import { test, list, get, create, fetchCalls, setFetch } from '../support/harness.mjs'
-import { POKE_HOST, jsonResponse } from '../support/fixtures.mjs'
+import { test, create, get, update, remove, fetchCalls, setFetch } from '../support/harness.mjs'
+import { jsonResponse, pokemonDocument } from '../support/fixtures.mjs'
 
-test('shows a created pokemon on page 1 and does not ask pokeapi for it', async () => {
-  const id = create({
+const id = '64f1a2b3c4d5e6f7a8b9c0d9'
+
+test('create posts to /api/pokemon and returns the new id', async () => {
+  setFetch(async (url, opts) => {
+    assert.equal(String(url), '/api/pokemon')
+    assert.equal(opts.method, 'POST')
+    const body = JSON.parse(opts.body)
+    assert.equal(body.name, ' Homebrew ')
+    return jsonResponse(pokemonDocument({ id, name: 'homebrew', pokeNumber: null, types: ['normal'] }), 201)
+  })
+  const createdId = await create({
     name: ' Homebrew ',
     height: 1,
     weight: 2,
     type: 'normal',
     description: 'Lab mon',
   })
-  fetchCalls.length = 0
-  const saved = await get(String(id))
-  assert.equal(fetchCalls.length, 0)
-  assert.equal(saved.local, true)
+  assert.equal(createdId, id)
+  assert.equal(fetchCalls[0][1].method, 'POST')
+})
+
+test('update and remove call PUT and DELETE on /api/pokemon/:id', async () => {
+  setFetch(async (url, opts) => {
+    if (opts.method === 'PUT') {
+      assert.equal(String(url), `/api/pokemon/${id}`)
+      return jsonResponse(pokemonDocument({ id, name: 'homebrew', pokeNumber: null }))
+    }
+    assert.equal(opts.method, 'DELETE')
+    assert.equal(String(url), `/api/pokemon/${id}`)
+    return { ok: true, status: 204, headers: { get: () => null }, json: async () => null }
+  })
+  const saved = await update(id, { name: 'homebrew', type: 'normal' })
+  assert.equal(saved.id, id)
+  await remove(id)
+  assert.equal(fetchCalls.length, 2)
+})
+
+test('get after create uses the group API, not memory', async () => {
+  setFetch(async (url) => {
+    assert.equal(String(url), `/api/pokemon/${id}`)
+    return jsonResponse(pokemonDocument({ id, name: 'homebrew', pokeNumber: null }))
+  })
+  const saved = await get(id)
   assert.equal(saved.name, 'homebrew')
-  assert.equal(saved.height, 10)
-  assert.equal(saved.weight, 20)
-  assert.deepEqual(saved.types, ['normal'])
-
-  setFetch(async (url) => {
-    assert.match(String(url), /limit=20&offset=0/)
-    return jsonResponse({
-      count: 2,
-      results: [{ name: 'bulbasaur', url: `${POKE_HOST}pokemon/1/` }],
-    })
-  })
-  const page = await list(1)
-  assert.equal(page.results[0].local, true)
-  assert.equal(page.results[0].id, id)
-  assert.equal(page.results[1].name, 'bulbasaur')
-
-  setFetch(async (url) => {
-    assert.match(String(url), /limit=20&offset=20/)
-    return jsonResponse({
-      count: 2,
-      results: [{ name: 'ivysaur', url: `${POKE_HOST}pokemon/2/` }],
-    })
-  })
-  const page2 = await list(2)
-  assert.equal(page2.results.some((row) => row.local), false)
-  assert.equal(page2.results[0].name, 'ivysaur')
+  assert.equal(saved.local, undefined)
 })
