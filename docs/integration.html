@@ -10,36 +10,37 @@
   <header id="site-header"></header>
   <main class="wrap">
     <h1>PokéAPI integration report</h1>
-    <p class="lead">Full text of <code>docs/POKEAPI_INTEGRATION_REPORT.md</code>, with the paths the project loads now. The first integration note named <code>entities/Pokemon/</code> and <code>getJSON.js</code>. Those files are not what <code>main.js</code> loads. The behaviour in each section is unchanged.</p>
+    <p class="lead"><code>docs/POKEAPI_INTEGRATION_REPORT.md</code> points here. The screens no longer call PokéAPI. They call the group API. PokéAPI remains the source of <code>server/data/pokemon.json</code>.</p>
 
     <h2>Summary</h2>
-    <p>Vue 3 and Vite. Pokémon data comes only from PokéAPI in the browser. There is no database, no project server, no new library, and no redesign of the screens beyond the folder move.</p>
-    <p><strong>What works:</strong> paginated list, detail by name or id, search form, loading, error, and empty states, the <code>manage</code> launcher, mocked API tests, and a production build of the modules.</p>
+    <p>Vue 3, Vite, Express, and MongoDB. Pokémon pages call <code>/api/pokemon</code> through <code>pokemon.api.js</code>. The seed snapshot is the only PokéAPI data in this feature.</p>
+    <p><strong>What works:</strong> paginated list, detail by document id, name, or Pokédex number, search, create, edit, delete, the root <code>manage.ps1</code> console, mocked client tests, and server tests that do not need MongoDB.</p>
 
     <h2>How it fits together</h2>
-    <pre><code>UI (List / Search / Detail / Create)
-  → features/pokemon/pokemon.api.js     (list, get, create, parseKey)
-  → features/pokemon/api/*               (config, list, get, parse, safe)
+    <pre><code>UI (List / Search / Detail / Create / Edit)
+  → features/pokemon/pokemon.api.js     (list, get, create, update, remove, parseKey)
+  → features/pokemon/api/*               (config, list, get, write)
   → shared/api/get-json.js               (fetch, timeout, abort, HTTP and JSON errors)
-  → https://pokeapi.co/api/v2</code></pre>
+  → Vite proxy /api → Express :3000
+  → MongoDB collection pokemons</code></pre>
     <table>
       <thead><tr><th>What</th><th>Where</th></tr></thead>
       <tbody>
-        <tr><td>Base URL and <code>list</code> / <code>get</code> / <code>create</code></td><td><code>client/src/features/pokemon/pokemon.api.js</code>, then <code>api/config.js</code>, <code>api/list-pokemon.js</code>, <code>api/get-pokemon.js</code>, <code>api/local.js</code></td></tr>
+        <tr><td><code>list</code>, <code>get</code>, <code>create</code>, <code>update</code>, <code>remove</code></td><td><code>client/src/features/pokemon/pokemon.api.js</code>, then <code>api/config.js</code> (<code>BASE</code> is <code>/api/pokemon</code>), <code>api/list-pokemon.js</code>, <code>api/get-pokemon.js</code>, <code>api/write-pokemon.js</code></td></tr>
         <tr><td>HTTP</td><td><code>client/src/shared/api/get-json.js</code></td></tr>
-        <tr><td>Screens</td><td><code>PokemonListPage.vue</code>, <code>PokemonDetailPage.vue</code>, <code>PokemonSearchPage.vue</code>, <code>PokemonCreatePage.vue</code></td></tr>
-        <tr><td>Routes</td><td><code>/pokemon</code>, <code>/pokemon/search</code>, <code>/pokemon/new</code>, <code>/pokemon/:id</code></td></tr>
+        <tr><td>API and seed</td><td><code>server/src/entities/pokemon/</code> (<code>model.js</code>, <code>schema.js</code>, <code>router.js</code>, <code>map.js</code>), <code>server/src/seed.js</code>, <code>server/data/pokemon.json</code></td></tr>
+        <tr><td>Screens</td><td><code>PokemonListPage.vue</code>, <code>PokemonDetailPage.vue</code>, <code>PokemonSearchPage.vue</code>, <code>PokemonCreatePage.vue</code>, <code>PokemonEditPage.vue</code></td></tr>
+        <tr><td>Routes</td><td><code>/pokemon</code>, <code>/pokemon/search</code>, <code>/pokemon/new</code>, <code>/pokemon/:id/edit</code>, <code>/pokemon/:id</code></td></tr>
       </tbody>
     </table>
-    <p>The route parameter is <code>:id</code>. The value may be a name or a numeric id. <code>get</code> receives that value. The earlier note wrote <code>:name</code>; the router registers <code>:id</code>.</p>
+    <p>The route parameter is <code>:id</code>. The value may be a MongoDB id, a name, or a Pokédex number. <code>get</code> sends that value to <code>GET /api/pokemon/:id</code>.</p>
 
     <h2>Security</h2>
     <ul class="clean">
-      <li>Fixed base URL in <code>features/pokemon/api/config.js</code>. User input is never a URL.</li>
-      <li><code>parseKey</code> cleans a name or an id before any request. An empty value, a non-positive id, or a value that could change the path is rejected.</li>
-      <li><code>safe.js</code> places the key in the path with <code>encodeURIComponent</code> (<code>/pokemon/</code>, <code>/pokemon-species/</code>, <code>/type/</code>).</li>
-      <li>Page size is capped. <code>DEFAULT_LIMIT</code> is 20. <code>MAX_LIMIT</code> is 50.</li>
-      <li>Only HTTPS sprites from known hosts: <code>raw.githubusercontent.com</code> under <code>/PokeAPI/sprites/</code>, or <code>pokeapi.co</code> when the path contains <code>/sprites/</code>.</li>
+      <li>Fixed base path in <code>features/pokemon/api/config.js</code>: <code>/api/pokemon</code>. User input is never a URL.</li>
+      <li><code>parseKey</code> accepts a name, a 24-character hex id, or a positive integer. An empty value is rejected.</li>
+      <li><code>get-pokemon.js</code> and <code>write-pokemon.js</code> place the key in the path with <code>encodeURIComponent</code>.</li>
+      <li>Page size, the page ceiling, name and type patterns, and the ×10 size factor are defined once in <code>schema.js</code>. The list route and the client use those values. The list screen does not recompute the skip.</li>
       <li>The screens bind text with <code>{{ }}</code>. The Pokémon feature does not use <code>v-html</code>.</li>
       <li>Abort plus a 10-second timeout. A later response does not replace a newer one.</li>
     </ul>
@@ -48,10 +49,10 @@
     <table>
       <thead><tr><th>Name</th><th>Meaning</th></tr></thead>
       <tbody>
-        <tr><td><code>list</code> / <code>get</code> / <code>parseKey</code></td><td>Same roles as Items: the page of records, one record, and the cleaned input.</td></tr>
-        <tr><td><code>pokemons</code> / <code>total</code></td><td>List state on the Pokémon screen. The name is not <code>items</code>.</td></tr>
-        <tr><td><code>/pokemon/search</code></td><td>Find by name or id. The screen is <code>PokemonSearchPage.vue</code>.</td></tr>
-        <tr><td><code>:id</code></td><td>Route key. The value is a name or a numeric id.</td></tr>
+        <tr><td><code>list</code> / <code>get</code> / <code>create</code> / <code>update</code> / <code>remove</code> / <code>parseKey</code></td><td>Page of records, one record, writes, and the cleaned input.</td></tr>
+        <tr><td><code>pokemons</code> / <code>total</code></td><td>List state on the Pokémon screen. The MongoDB collection is also <code>pokemons</code>.</td></tr>
+        <tr><td><code>/pokemon/search</code></td><td>Find by name, document id, or Pokédex number. The screen is <code>PokemonSearchPage.vue</code>.</td></tr>
+        <tr><td><code>:id</code></td><td>Route key. The server accepts a MongoDB id, a name, or <code>pokeNumber</code>.</td></tr>
       </tbody>
     </table>
 
@@ -59,7 +60,8 @@
     <p>The integration first edited <code>getJSON.js</code>, <code>Pokemon/api.js</code>, <code>router.js</code>, <code>App.vue</code>, <code>Home.vue</code>, <code>package.json</code>, and <code>README.md</code>, and added <code>PokemonList.vue</code>, <code>PokemonDetail.vue</code>, <code>PokemonSearch.vue</code>, and the <code>manage</code> launchers. The project now loads these files:</p>
     <ul class="clean">
       <li><code>client/src/features/pokemon/pokemon.api.js</code> and <code>client/src/features/pokemon/api/</code></li>
-      <li><code>client/src/features/pokemon/pages/PokemonListPage.vue</code>, <code>PokemonDetailPage.vue</code>, <code>PokemonSearchPage.vue</code>, <code>PokemonCreatePage.vue</code></li>
+      <li><code>client/src/features/pokemon/pages/PokemonListPage.vue</code>, <code>PokemonDetailPage.vue</code>, <code>PokemonSearchPage.vue</code>, <code>PokemonCreatePage.vue</code>, <code>PokemonEditPage.vue</code></li>
+      <li><code>server/src/entities/pokemon/</code>, <code>server/src/seed.js</code>, <code>server/data/pokemon.json</code></li>
       <li><code>client/src/features/pokemon/components/PokemonForm.vue</code>, <code>PokemonListItem.vue</code>, <code>PokemonListPager.vue</code></li>
       <li><code>client/src/features/pokemon/tests/</code>, run by <code>npm run test:pokemon-api</code></li>
       <li><code>client/src/shared/api/get-json.js</code>, <code>client/src/router.js</code>, <code>client/src/App.vue</code>, <code>client/src/Home.vue</code></li>
@@ -67,20 +69,19 @@
     <p>Items is Diego Vilela’s entity. It is not a sample left beside Pokémon.</p>
 
     <h2>Run</h2>
-    <pre><code>cd client &amp;&amp; npm run manage
-npm run test:pokemon-api
-npm run build</code></pre>
-    <p>Optional launchers, gitignored: <code>manage.cmd dev</code> on Windows, <code>./manage.sh dev</code> on Git Bash, WSL, macOS, or Linux. Also <code>manage.cmd test</code>, <code>manage.cmd build</code>, and <code>manage.cmd help</code>.</p>
-    <p>Application at <code>http://localhost:5173</code>: <code>/pokemon</code>, <code>/pokemon/search</code>, <code>/pokemon/pikachu</code>, and <code>/pokemon/new</code>.</p>
+    <pre><code>.\manage.ps1 --run stack.deploy_development
+cd client &amp;&amp; npm run test:pokemon-api
+cd ../server &amp;&amp; npm test</code></pre>
+    <p>The Windows console is <code>manage.ps1</code> at the repository root. It opens log windows titled <code>TWA-api</code> and <code>TWA-frontend</code>. Shortcut <code>s</code> stops those two. Shortcut <code>x</code> also stops MongoDB.</p>
+    <p>Application at <code>http://127.0.0.1:5173</code>: <code>/pokemon</code>, <code>/pokemon/search</code>, <code>/pokemon/pikachu</code>, <code>/pokemon/1</code>, <code>/pokemon/new</code>, and <code>/pokemon/:id/edit</code>.</p>
 
     <h2>Tests and build</h2>
     <table>
       <thead><tr><th>Check</th><th>Result</th></tr></thead>
       <tbody>
-        <tr><td><code>npm run test:pokemon-api</code></td><td>Pass. 21 mocked tests: list, detail, local create, rejected keys, HTTP errors, abort, and timeout. The script is <code>node src/features/pokemon/tests/run.mjs</code>.</td></tr>
-        <tr><td><code>npm run build</code></td><td>The module transform completed (81 modules). Writing <code>client/dist</code> was denied by the folder permissions on this machine. The same build completed when the output directory was a temporary folder.</td></tr>
-        <tr><td>ESLint</td><td>Not configured in this repository.</td></tr>
-        <tr><td>Live PokéAPI</td><td>Manual, through <code>npm run manage</code>.</td></tr>
+        <tr><td><code>npm run test:pokemon-api</code></td><td>Pass. 34 mocked tests against <code>/api/pokemon</code>. The script is <code>node src/features/pokemon/tests/run.mjs</code>.</td></tr>
+        <tr><td><code>cd server &amp;&amp; npm test</code></td><td>Pass. 28 tests, including the strict typecheck. They do not open MongoDB.</td></tr>
+        <tr><td>Live API</td><td>With MongoDB up: seed count 10, <code>GET /api/pokemon/1</code> returns Bulbasaur, and a create, update, and delete left the list at 10.</td></tr>
       </tbody>
     </table>
 
@@ -88,18 +89,18 @@ npm run build</code></pre>
     <ul class="clean">
       <li>The list is not free-text search. Name and id search is <code>/pokemon/search</code>.</li>
       <li>There is no offline cache.</li>
-      <li>For M2, change the Pokémon URLs in <code>features/pokemon/api/</code>. The pages keep calling <code>list</code>, <code>get</code>, and <code>create</code>. That change is not done.</li>
+      <li>Pokémon <code>list</code>, <code>get</code>, <code>create</code>, <code>update</code>, and <code>remove</code> call <code>/api/pokemon</code>. PokéAPI is seed data on the server only.</li>
     </ul>
 
     <h2>Checklist</h2>
     <ul class="clean">
-      <li>The Vue and JavaScript architecture is unchanged: one feature module, shared HTTP, pages that do not hold URLs.</li>
-      <li>Pokémon data comes from PokéAPI only.</li>
-      <li>Pokémon URLs live under <code>features/pokemon/api/</code>. HTTP lives in <code>shared/api/get-json.js</code>.</li>
-      <li>List, detail, search, and create.</li>
+      <li>One feature module, shared HTTP, pages that do not hold URLs.</li>
+      <li>Pokémon reads and writes go to <code>/api/pokemon</code>. PokéAPI is the seed snapshot only.</li>
+      <li>The client path is <code>features/pokemon/api/config.js</code>. HTTP lives in <code>shared/api/get-json.js</code>.</li>
+      <li>List, detail, search, create, edit, and delete.</li>
       <li>Input validation, abort, and timeout.</li>
-      <li><code>manage</code> launcher, via <code>npm run manage</code>.</li>
-      <li>Mocked tests pass. The production transform passes. The in-repo <code>dist</code> write did not, because of folder permissions.</li>
+      <li>Root console <code>manage.ps1</code> deploys MongoDB, the seed, Express, and Vite.</li>
+      <li>Client tests (34) and server tests (28) pass.</li>
     </ul>
   </main>
   <script src="assets/report.js"></script>

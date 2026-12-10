@@ -48,16 +48,40 @@ Temas propostos (documentação · URL base) · Proposed themes (docs · base UR
 
 ## Como correr · How to run
 
-```sh
-cd client
-npm install
-npm run manage           # live Vite · http://localhost:5173
-npm run test:pokemon-api # mocked API unit tests
+MongoDB Community na porta 27017 (Aula 10). A consola arranca o serviço Windows, o contentor Docker `twa-mongodb`, o `mongod` no PATH, ou um Community Server portátil em `%LOCALAPPDATA%\twa-projeto-dia-11\mongodb`. Depois, a partir da raiz:
 
-# Optional local launchers (gitignored): manage.sh / manage.cmd / manage.ps1
+```sh
+.\manage.ps1                 # Windows: consola (menu à esquerda, descrição à direita)
+./manage.sh                  # Git Bash / macOS / Linux
+
+.\manage.ps1 --run stack.deploy_development   # Mongo + seed + Express :3000 + Vite :5173
+.\manage.ps1 --run stack.deploy_production    # Mongo + seed + vite build + Express :3000
 ```
 
-Requisitos · Requirements: Node.js 22 LTS, npm 10, Git.
+Na consola: **s** pára a API e o Vite (fecha as janelas `TWA-api` e `TWA-frontend`); **x** pára também o MongoDB. Os logs do Express e do Vite aparecem nessas janelas. `Ctrl+C` numa delas pára só esse processo.
+
+Ou os comandos do Caderno, à mão:
+
+```sh
+cd server
+cp .env.example .env     # Windows: copy .env.example .env
+npm install
+npm run seed
+npm run dev              # Express · http://localhost:3000
+
+cd ../client
+npm install
+npm run manage           # live Vite · http://localhost:5173 (proxy /api → :3000)
+npm run test:pokemon-api # mocked client tests (M1 + M2 criteria)
+cd ../server && npm test  # Zod, 400/404 JSON, seed files (no Mongo)
+```
+
+Desenvolvimento · Development: two processes, Vite proxies `/api` to Express (Caderno point 9).  
+Produção local · Local production: `vite build`, then `NODE_ENV=production npm start` in `server/` so the same origin serves the built app and `/api`. Caderno M2 does not ask for Atlas or a public host.
+
+Requisitos · Requirements: Node.js 22 LTS, npm 10, Git, MongoDB local.
+
+O `seed` pode correr duas vezes: faz upsert pelo `name` na coleção `pokemons` e não duplica documentos. A amostra está em `server/data/pokemon.json` (10 Pokémon). Não carrega Moves, Items, nem Abilities. A PokéAPI é a fonte dessa amostra, não o URL do cliente. · Seed may run twice: it upserts by `name` into the `pokemons` collection and does not duplicate documents. The snapshot is `server/data/pokemon.json` (10 Pokémon). It does not load Moves, Items, or Abilities. PokéAPI is the source of that snapshot, not the client URL.
 
 ## Estrutura · Structure
 
@@ -75,10 +99,18 @@ client/src/
     ├── moves/                      Pedro Silva: /move/
     ├── items/                      Diego Vilela: /item/
     └── abilities/                  Elber António: /ability/
-server/                             API Express + MongoDB, a partir da Aula 08 (M2) · from Aula 08 (M2)
+server/
+├── .env.example                    PORT e MONGODB_URI
+├── data/pokemon.json               amostra do seed (≥ 10)
+└── src/
+    ├── server.js                   listen + mongoose.connect
+    ├── app.js                      /api/pokemon
+    ├── config.js                   PORT, MONGODB_URI
+    ├── errors.js · validate.js
+    └── entities/pokemon/           model.js, schema.js, router.js, map.js
 ```
 
-**Pokémon** vive em `client/src/features/pokemon/`. As rotas `/pokemon`, `/pokemon/new`, `/pokemon/search` e `/pokemon/:id` estão no `router.js`. Items, Moves e Abilities continuam em `client/src/entities/` e nos mesmos URLs (`/items`, `/moves`, `/abilities`). · **Pokémon** lives in `client/src/features/pokemon/`. The `/pokemon`, `/pokemon/new`, `/pokemon/search`, and `/pokemon/:id` routes are in `router.js`. Items, Moves, and Abilities stay under `client/src/entities/` and keep the same URLs.
+**Pokémon** vive em `client/src/features/pokemon/` e `server/src/entities/pokemon/`. As rotas `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit` e `/pokemon/:id` estão no `router.js`. O cliente chama `/api/pokemon`. Items, Moves e Abilities continuam em `client/src/entities/` e nos mesmos URLs (`/items`, `/moves`, `/abilities`). · **Pokémon** lives in `client/src/features/pokemon/` and `server/src/entities/pokemon/`. The `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit`, and `/pokemon/:id` routes are in `router.js`. The client calls `/api/pokemon`. Items, Moves, and Abilities stay under `client/src/entities/` and keep the same URLs.
 
 **Porquê esta forma · Why this shape**
 
@@ -94,11 +126,34 @@ O ecrã Pokémon chama-se `*Page.vue` e a criação `PokemonCreatePage.vue`. O n
 
 **IA generativa · Generative AI:** permitida no projeto com **declaração obrigatória** no README e no relatório (o que, onde, como foi verificado). · allowed in the project with a **mandatory declaration** in the README and the report (what, where, how it was checked).
 
+## Endpoints (Pokémon)
+
+| Método | Caminho | O quê |
+|---|---|---|
+| GET | `/api/pokemon?page=&q=` | Lista paginada. Cada linha é `{ id, name }`. `q` filtra o `name`. |
+| GET | `/api/pokemon/:id` | Um documento. `:id` é o `_id`, o `name`, ou o número da Pokédex (`pokeNumber`). |
+| POST | `/api/pokemon` | Cria; 201. Corpo do formulário. |
+| PUT | `/api/pokemon/:id` | Substitui nome, tipo, altura e peso. As estatísticas do seed mantêm-se. |
+| DELETE | `/api/pokemon/:id` | Remove; 204. |
+
+O detalhe devolve `id`, `pokeNumber`, `name`, `types`, `height`, `weight`, `sprite`, `spriteShiny`, `stats` e `statsTotal`. O mesmo schema Zod em `server/src/entities/pokemon/schema.js` valida essa resposta no servidor e no cliente. Um campo a mais, em falta, ou com o tipo errado é rejeitado. A entrada está anotada como `unknown` e a saída como o documento. `npm test` inclui essa verificação de tipos. Nesse ficheiro estão também `LIST_PAGE_SIZE` (20), `LIST_PAGE_SIZE_MAX` (50), `MAX_PAGE` (10000), os padrões do nome, do tipo, do id e do número da Pokédex, e o fator ×10 da altura e do peso. O `skip` da página está só no `router.js`. `MONGODB_URI` é lido só em `server/src/config.js`. Não inclui ability, texto de espécie, género, taxa de captura, evoluções nem fraquezas. O bloco de estatísticas só aparece quando há valores. · Detail returns `id`, `pokeNumber`, `name`, `types`, `height`, `weight`, `sprite`, `spriteShiny`, `stats`, and `statsTotal`. The same Zod schema in `server/src/entities/pokemon/schema.js` checks that response on the server and on the client. An extra field, a missing field, or a wrong type is rejected. Input is annotated as `unknown` and the return is the document. `npm test` typechecks that path. That file also defines `LIST_PAGE_SIZE` (20), `LIST_PAGE_SIZE_MAX` (50), `MAX_PAGE` (10000), the name, type, id, and Pokédex patterns, and the ×10 size factor. The page skip lives only in `router.js`. `MONGODB_URI` is read only in `server/src/config.js`. It does not include an ability, species text, gender, catch rate, evolutions, or weaknesses. The stats block appears only when values are present.
+
+O formulário envia `type` (uma string), `height` em metros e `weight` em quilogramas. O MongoDB guarda `types` (array), altura em decímetros e peso em hectogramas. A resposta pública usa `id` (string do `_id`). A lista mostra o nome formatado; a chave da rota continua a ser o `id`.
+
+## O que corrigimos do M1
+
+- O formulário já não guarda em memória: o POST vai para a API do grupo e sobrevive ao F5.
+- Os identificadores da lista e do detalhe passaram a ser o `_id` do MongoDB. A pesquisa também aceita o nome e o número da Pokédex (`/pokemon/1` abre o Bulbasaur).
+- Há ecrã de edição em `/pokemon/:id/edit` e apagar no detalhe, com confirmação.
+- Os erros 400 da API aparecem ao lado do campo no mesmo `PokemonForm.vue`.
+- O Vite envia `/api` para `http://localhost:3000`.
+- Items, Moves e Abilities no cliente não foram reescritos.
+
 ## Quem fez o quê · Who did what
 
 | Membro · Member | Entidade · Entity | Pasta · Folder |
 |---|---|---|
-| Tiago Leite | Pokémon | `client/src/features/pokemon/` |
+| Tiago Leite | Pokémon | `client/src/features/pokemon/` + `server/src/entities/pokemon/` |
 | Pedro Silva | Moves | `client/src/entities/moves/` |
 | Diego Vilela | Items | `client/src/entities/items/` + `client/src/useLoad.js` |
 | Elber António | Abilities | `client/src/entities/abilities/` |
@@ -114,9 +169,9 @@ Notas sobre Abilities · Notes on Abilities:
 ## Declaração de IA · AI declaration
 
 **Pokémon (Tiago Leite):**
-- **O quê · What:** Grok 4.7 (SpaceXAI), no Cursor, deixou a feature Pokémon no estado atual: lista paginada, detalhe por nome ou id, pesquisa e formulário de criação. `pokemon.api.js` expõe `list`, `get`, `create` e `parseKey`. Os módulos em `api/` chamam a PokéAPI através de `get-json.js`. `parseKey` aceita só um nome ou um id positivo. O que o formulário cria fica em memória e é marcado como local. Os sprites ficam limitados a HTTPS nos hosts conhecidos da PokéAPI. · Grok 4.7 (SpaceXAI), in Cursor, produced the current Pokémon feature: paginated list, detail by name or id, search, and create form. `pokemon.api.js` exposes `list`, `get`, `create`, and `parseKey`. The `api/` modules call PokéAPI through `get-json.js`. `parseKey` accepts only a name slug or a positive id. Created records stay in memory and are marked local. Sprite URLs stay on HTTPS and on the known PokéAPI hosts.
-- **Onde · Where:** `client/src/features/pokemon/` (páginas, componentes, `pokemon.api.js`, `api/` e `tests/`), as rotas Pokémon em `client/src/router.js` e `client/src/shared/api/get-json.js`.
-- **Como foi verificado · How it was checked:** `npm run test:pokemon-api` passou 28 testes simulados (lista, detalhe, criação local, critérios M1, arranque sem `node_modules` no Git, chaves rejeitadas, erros HTTP, abort e timeout). Teste manual no browser: `/pokemon`, `/pokemon/new` (guardar e abrir o detalhe), `/pokemon/search` com bulbasaur, e `/pokemon/bulbasaur`.
+- **O quê · What:** Grok (Cursor) implementou o M2 da entidade Pokémon: API Express em `server/src/entities/pokemon/` (`model.js`, `schema.js`, `router.js`, `map.js`), schema Zod, seed de 10 documentos, cliente `list` / `get` / `create` / `update` / `remove` sobre `/api/pokemon`, e pesquisa por `_id`, nome ou número da Pokédex. O detalhe guarda só os campos do recurso Pokémon. · Grok (Cursor) implemented Pokémon M2 on `/api/pokemon`: Express API, Zod schema, a 10-document seed, client `list` / `get` / `create` / `update` / `remove`, and lookup by document id, name, or Pokédex number. Detail stores only the Pokémon resource fields.
+- **Onde · Where:** `server/src/` (esqueleto e `entities/pokemon/`), `server/data/pokemon.json`, `client/src/features/pokemon/`, rotas Pokémon em `client/src/router.js`, proxy em `client/vite.config.js`, `scripts/manage-console.mjs`, `scripts/manage-environment.mjs`, `README.md`.
+- **Como foi verificado · How it was checked:** `npm run test:pokemon-api` (34 testes simulados a `/api/pokemon`) e `cd server && npm test` (28 testes, sem Mongo, incluindo a verificação de tipos). Com o MongoDB local: `npm run seed` (10 documentos) e `GET /api/pokemon/1` devolve Bulbasaur com tipos, altura, peso, sprites e estatísticas, sem ability nem evoluções. No browser: lista de 10, pesquisa `25` abre o Pikachu, gravar a edição mantém as estatísticas, e um create sem estatísticas não mostra esse bloco. O registo de prova foi apagado e a lista voltou a 10.
 
 - **O quê · What:** Claude (Anthropic) gerou a entidade Items e o composable `useLoad`, e atualizou `router.js` e `Home.vue`.
 - **Onde · Where:** `client/src/entities/items/*`, `client/src/useLoad.js`, `client/src/router.js`, `client/src/Home.vue` e esta secção do README.

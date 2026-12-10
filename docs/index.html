@@ -13,20 +13,20 @@
     <p class="lead">This report states what the group project implements, which Caderno criteria that implementation satisfies, and which criteria it does not. The sources are the repository README, <code>docs/POKEAPI_INTEGRATION_REPORT.md</code>, and the Caderno files <code>Projeto_M1</code>, <code>Projeto_M2</code>, and Fichas 04, 05, 09, and 11. The project is the Vue application for Tecnologias Web Avançadas, Licenciatura em Engenharia Informática, ISLA Gaia, 2026/27, lecturer David Vaz.</p>
     <div class="stats">
       <div class="stat"><b>M1 satisfied</b><span>Vue screens on the public PokéAPI. Weight 10%. Deadline 8 November 2026.</span></div>
-      <div class="stat"><b>M2 not satisfied</b><span>No Express or MongoDB server in the repository. Weight 15%. Deadline 6 December 2026.</span></div>
+      <div class="stat"><b>M2 Pokémon satisfied</b><span>Express, MongoDB, seed, Zod contract in schema.js, and the Vue screens on /api/pokemon. This repository mounts that entity only. Weight 15%. Deadline 6 December 2026.</span></div>
       <div class="stat"><b>M3 not in scope</b><span>PWA, Canvas, and the two-page report. Weight 15%. Deadline 17 January 2027.</span></div>
     </div>
 
     <h2>What the project is</h2>
-    <p>The adopted theme is Pokédex &amp; teams. The public API is PokéAPI, base URL <code>https://pokeapi.co/api/v2/</code>. Four members each own one entity. This implementation applies the Caderno to Tiago Leite (22508572), entity Pokémon, endpoint <code>https://pokeapi.co/api/v2/pokemon/</code>, folder <code>client/src/features/pokemon/</code>. Moves, Items, and Abilities remain Pedro Silva, Diego Vilela, and Elber António. Those endpoints are not changed here. Milestone 1 for Pokémon is Vue screens over that public endpoint, with creates kept in memory. Milestone 2 for that same entity is not in the repository.</p>
+    <p>The adopted theme is Pokédex &amp; teams. PokéAPI (<code>https://pokeapi.co/api/v2/</code>) is the M1 public source. Four members each own one entity. This implementation applies the Caderno to Tiago Leite (22508572), entity Pokémon. The Vue screens live in <code>client/src/features/pokemon/</code> and call the group API <code>/api/pokemon</code>. The Express model, router, and seed live in <code>server/src/entities/pokemon/</code> and <code>server/data/pokemon.json</code>. Moves, Items, and Abilities remain Pedro Silva, Diego Vilela, and Elber António. Those client folders are not changed here, and their Express routers are not mounted.</p>
     <p class="note">The course sheets name files <code>client/src/entities/&lt;entidade&gt;/api.js</code>, <code>&lt;Entidade&gt;List.vue</code>, and <code>src/router.js</code>. Pokémon keeps that behaviour and those public URLs under <code>client/src/features/pokemon/</code>. Moves, Items, and Abilities stay in <code>client/src/entities/</code>. The mapping is on the Structure page.</p>
 
     <h2>Pages in this report</h2>
     <table>
       <thead><tr><th>Page</th><th>Repository text it covers</th></tr></thead>
       <tbody>
-        <tr><td><a href="readme.html">README</a></td><td>The root <code>README.md</code> in full: group, proposed themes, how to run, structure, calendar, who did what, and the AI declaration.</td></tr>
-        <tr><td><a href="integration.html">PokéAPI</a></td><td><code>POKEAPI_INTEGRATION_REPORT</code> in full, with the paths the project loads now.</td></tr>
+        <tr><td><a href="readme.html">README</a></td><td>Group snapshot. The graded run steps, endpoints, and Pokémon declaration are the root <code>README.md</code>.</td></tr>
+        <tr><td><a href="integration.html">Pokémon API</a></td><td>How the screens reach <code>/api/pokemon</code>, and where the PokéAPI seed snapshot sits.</td></tr>
         <tr><td><a href="group.html">Group</a></td><td>Group, theme, and calendar, set out for the criteria.</td></tr>
         <tr><td><a href="structure.html">Structure</a></td><td>Request path, folder ownership, and the route table.</td></tr>
         <tr><td><a href="criteria.html">Criteria</a></td><td>Caderno checklists for M1, M2, and Fichas 04, 05, 09, and 11.</td></tr>

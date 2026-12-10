@@ -10,7 +10,7 @@
   <header id="site-header"></header>
   <main class="wrap">
     <h1>TWA 2026/27: projeto · project template</h1>
-    <p class="lead">Tecnologias Web Avançadas · Licenciatura em Engenharia Informática · ISLA Gaia · 2026/27 · David Vaz (<a href="https://github.com/davidmgvaz">@davidmgvaz</a>). This page is the root <code>README.md</code> in full. The Markdown file stays at the repository root because milestone 1 requires it.</p>
+    <p class="lead">Tecnologias Web Avançadas · Licenciatura em Engenharia Informática · ISLA Gaia · 2026/27 · David Vaz (<a href="https://github.com/davidmgvaz">@davidmgvaz</a>). The graded text is the root <code>README.md</code>. This page keeps the group snapshot. The run steps and the Pokémon declaration below match that file.</p>
 
     <p><strong>PT</strong>: Repositório inicial do projeto de grupo. Criem o vosso a partir dele com <strong>Use this template</strong> (nome <code>twa-projeto-&lt;dia|noite&gt;-&lt;nn&gt;</code>, <strong>privado</strong>, com <code>davidmgvaz</code> como colaborador) e preencham a secção <strong>Grupo</strong> abaixo até <strong>domingo 18/10</strong>.</p>
     <p><strong>EN</strong>: Starter repository for the group project. Create yours from it with <strong>Use this template</strong> (name it <code>twa-projeto-&lt;dia|noite&gt;-&lt;nn&gt;</code>, <strong>private</strong>, with <code>davidmgvaz</code> as collaborator) and fill in the <strong>Group</strong> section below by <strong>Sunday 18/10</strong>.</p>
@@ -58,13 +58,19 @@
     <p><strong>EN</strong>: Pick a theme from the list published on Moodle (<em>Project themes</em>) or propose your own. An own theme is accepted if the public API <strong>allows CORS</strong> and <strong>needs no key</strong>: when submitting the repository URL on Moodle, write the theme name and the API URL in the submission’s online text; the lecturer approves or refuses it in the feedback comment. Do not count on the theme until it is approved.</p>
 
     <h2>Como correr · How to run</h2>
-    <pre><code>cd client
-npm install
-npm run manage           # live Vite · http://localhost:5173
-npm run test:pokemon-api # mocked API unit tests
+    <pre><code>.\manage.ps1
+.\manage.ps1 --run stack.deploy_development   # Mongo + seed + API :3000 + Vite :5173
 
-# Optional local launchers (gitignored): manage.sh / manage.cmd / manage.ps1</code></pre>
-    <p>Requisitos · Requirements: Node.js 22 LTS, npm 10, Git.</p>
+cd server
+npm install
+npm run seed
+npm run dev
+
+cd ../client
+npm install
+npm run manage
+npm run test:pokemon-api</code></pre>
+    <p>Requisitos · Requirements: Node.js 22 LTS, npm 10, Git, and MongoDB on port 27017. In the Windows console, <code>s</code> stops the API and Vite windows (<code>TWA-api</code>, <code>TWA-frontend</code>). <code>x</code> also stops MongoDB. The Pokémon endpoints, seed, and corrections are in the root <code>README.md</code>.</p>
 
     <h2>Estrutura · Structure</h2>
     <pre><code>client/src/
@@ -109,7 +115,7 @@ server/                             API Express + MongoDB, a partir da Aula 08 (
     <table>
       <thead><tr><th>Membro · Member</th><th>Entidade · Entity</th><th>Pasta · Folder</th></tr></thead>
       <tbody>
-        <tr><td>Tiago Leite</td><td>Pokémon</td><td><code>client/src/features/pokemon/</code></td></tr>
+        <tr><td>Tiago Leite</td><td>Pokémon</td><td><code>client/src/features/pokemon/</code> + <code>server/src/entities/pokemon/</code></td></tr>
         <tr><td>Pedro Silva</td><td>Moves</td><td><code>client/src/entities/moves/</code></td></tr>
         <tr><td>Diego Vilela</td><td>Items</td><td><code>client/src/entities/items/</code> + <code>client/src/useLoad.js</code></td></tr>
         <tr><td>Elber António</td><td>Abilities</td><td><code>client/src/entities/abilities/</code></td></tr>
@@ -129,9 +135,9 @@ server/                             API Express + MongoDB, a partir da Aula 08 (
     <h2>Declaração de IA · AI declaration</h2>
     <h3>Pokémon (Tiago Leite)</h3>
     <ul class="clean">
-      <li><strong>O quê · What:</strong> Grok 4.7 (SpaceXAI), no Cursor, deixou a feature Pokémon no estado atual: lista paginada, detalhe por nome ou id, pesquisa e formulário de criação. <code>pokemon.api.js</code> expõe <code>list</code>, <code>get</code>, <code>create</code> e <code>parseKey</code>. Os módulos em <code>api/</code> chamam a PokéAPI através de <code>get-json.js</code>. <code>parseKey</code> aceita só um nome ou um id positivo. O que o formulário cria fica em memória e é marcado como local. Os sprites ficam limitados a HTTPS nos hosts conhecidos da PokéAPI. · Grok 4.7 (SpaceXAI), in Cursor, produced the current Pokémon feature: paginated list, detail by name or id, search, and create form. <code>pokemon.api.js</code> exposes <code>list</code>, <code>get</code>, <code>create</code>, and <code>parseKey</code>. The <code>api/</code> modules call PokéAPI through <code>get-json.js</code>. <code>parseKey</code> accepts only a name slug or a positive id. Created records stay in memory and are marked local. Sprite URLs stay on HTTPS and on the known PokéAPI hosts.</li>
-      <li><strong>Onde · Where:</strong> <code>client/src/features/pokemon/</code> (páginas, componentes, <code>pokemon.api.js</code>, <code>api/</code> e <code>tests/</code>), as rotas Pokémon em <code>client/src/router.js</code> e <code>client/src/shared/api/get-json.js</code>.</li>
-      <li><strong>Como foi verificado · How it was checked:</strong> <code>npm run test:pokemon-api</code> passou 28 testes simulados (lista, detalhe, criação local, critérios M1, arranque sem <code>node_modules</code> no Git, chaves rejeitadas, erros HTTP, abort e timeout). Teste manual no browser: <code>/pokemon</code>, <code>/pokemon/new</code> (guardar e abrir o detalhe), <code>/pokemon/search</code> com bulbasaur, e <code>/pokemon/bulbasaur</code>.</li>
+      <li><strong>O quê · What:</strong> Grok (Cursor) implementou o M2 da entidade Pokémon: API Express em <code>server/src/entities/pokemon/</code> (<code>model.js</code>, <code>schema.js</code>, <code>router.js</code>, <code>map.js</code>), schema Zod, seed de 10 documentos, cliente <code>list</code> / <code>get</code> / <code>create</code> / <code>update</code> / <code>remove</code> sobre <code>/api/pokemon</code>, e pesquisa por <code>_id</code>, nome ou número da Pokédex. O detalhe guarda identidade, tipos, tamanho, sprites e estatísticas base. · Grok (Cursor) implemented Pokémon M2 on <code>/api/pokemon</code>: Express API, Zod schema, a 10-document seed, client <code>list</code> / <code>get</code> / <code>create</code> / <code>update</code> / <code>remove</code>, and lookup by document id, name, or Pokédex number. Detail stores identity, types, size, sprites, and base stats.</li>
+      <li><strong>Onde · Where:</strong> <code>server/src/</code> (esqueleto e <code>entities/pokemon/</code>), <code>server/data/pokemon.json</code>, <code>client/src/features/pokemon/</code>, rotas Pokémon em <code>client/src/router.js</code>, proxy em <code>client/vite.config.js</code>, <code>scripts/manage-console.mjs</code>, <code>scripts/manage-environment.mjs</code>, e o <code>README.md</code>.</li>
+      <li><strong>Como foi verificado · How it was checked:</strong> <code>npm run test:pokemon-api</code> (34 testes simulados a <code>/api/pokemon</code>) e <code>cd server &amp;&amp; npm test</code> (28 testes, sem Mongo, incluindo a verificação de tipos). Com o MongoDB local: <code>npm run seed</code> (10 documentos) e <code>GET /api/pokemon/1</code> devolve Bulbasaur com tipos, altura, peso, sprites e estatísticas, sem ability nem evoluções. No browser: lista de 10, pesquisa <code>25</code> abre o Pikachu, gravar a edição mantém as estatísticas, e um create sem estatísticas não mostra esse bloco. O registo de prova foi apagado e a lista voltou a 10.</li>
     </ul>
     <h3>Items (Diego Vilela)</h3>
     <ul class="clean">
