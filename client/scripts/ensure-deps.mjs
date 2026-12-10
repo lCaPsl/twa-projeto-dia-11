@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * Ensure client node_modules (esp. vite) exist before npm run scripts.
  * Also clear broken local .vite / .vite-temp caches that Windows may lock.
@@ -44,11 +44,11 @@ clearLocalViteCaches()
 
 if (!ready()) {
   console.log('Missing client dependencies — running npm install…')
-  const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-  const result = spawnSync(npmCmd, ['install'], {
+  const npmCli = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')
+  const result = spawnSync(process.execPath, [npmCli, 'install'], {
     cwd: clientRoot,
     stdio: 'inherit',
-    shell: process.platform === 'win32',
+    shell: false,
     env: process.env,
   })
 
