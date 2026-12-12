@@ -81,7 +81,7 @@ Produção local · Local production: `vite build`, then `NODE_ENV=production np
 
 Requisitos · Requirements: Node.js 22 LTS, npm 10, Git, MongoDB local.
 
-O `seed` pode correr duas vezes: faz upsert pelo `name` na coleção `pokemons` e não duplica documentos. A amostra está em `server/data/pokemon.json` (10 Pokémon). Não carrega Moves, Items, nem Abilities. A PokéAPI é a fonte dessa amostra, não o URL do cliente. · Seed may run twice: it upserts by `name` into the `pokemons` collection and does not duplicate documents. The snapshot is `server/data/pokemon.json` (10 Pokémon). It does not load Moves, Items, or Abilities. PokéAPI is the source of that snapshot, not the client URL.
+O `seed` pode correr duas vezes: faz upsert pelo `name` na coleção `pokemons` e não duplica documentos. A amostra está em `server/data/pokemon.json` (10 Pokémon). Carrega também os Items: upsert pelo `name` na coleção `items`, amostra em `server/data/items.json` (16 itens). Não carrega Moves nem Abilities. A PokéAPI é a fonte dessas amostras, não o URL do cliente. · Seed may run twice: it upserts by `name` into the `pokemons` collection and does not duplicate documents. The snapshot is `server/data/pokemon.json` (10 Pokémon). It also loads the Items: upsert by `name` into the `items` collection, snapshot in `server/data/items.json` (16 items). It does not load Moves or Abilities. PokéAPI is the source of those snapshots, not the client URL.
 
 ## Estrutura · Structure
 
@@ -92,7 +92,7 @@ client/src/
 ├── router.js                       uma rota por ecrã · one route per screen
 ├── Home.vue                        página inicial: tema, grupo · home page: theme, group
 ├── useLoad.js                      loading | error | ready (Diego); o Pokémon importa-o
-├── api/getJSON.js                  fetch de Items, Moves e Abilities · their fetch
+├── api/getJSON.js                  fetch de Items, Moves e Abilities (Items: também POST/PUT/DELETE) · their fetch
 ├── shared/api/get-json.js          fetch usado só pelo Pokémon · Pokémon fetch only
 ├── features/pokemon/               pokemon.api.js + api/ + pages/ + components/ + tests/
 └── entities/
@@ -101,20 +101,22 @@ client/src/
     └── abilities/                  Elber António: /ability/
 server/
 ├── .env.example                    PORT e MONGODB_URI
-├── data/pokemon.json               amostra do seed (≥ 10)
+├── data/pokemon.json · items.json  amostras do seed (≥ 10 cada)
 └── src/
     ├── server.js                   listen + mongoose.connect
-    ├── app.js                      /api/pokemon
+    ├── app.js                      /api/pokemon · /api/items
     ├── config.js                   PORT, MONGODB_URI
     ├── errors.js · validate.js
-    └── entities/pokemon/           model.js, schema.js, router.js, map.js
+    └── entities/
+        ├── pokemon/                model.js, schema.js, router.js, map.js
+        └── items/                  model.js, router.js, seed.js, move-ref.js (Diego)
 ```
 
-**Pokémon** vive em `client/src/features/pokemon/` e `server/src/entities/pokemon/`. As rotas `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit` e `/pokemon/:id` estão no `router.js`. O cliente chama `/api/pokemon`. Items, Moves e Abilities continuam em `client/src/entities/` e nos mesmos URLs (`/items`, `/moves`, `/abilities`). · **Pokémon** lives in `client/src/features/pokemon/` and `server/src/entities/pokemon/`. The `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit`, and `/pokemon/:id` routes are in `router.js`. The client calls `/api/pokemon`. Items, Moves, and Abilities stay under `client/src/entities/` and keep the same URLs.
+**Pokémon** vive em `client/src/features/pokemon/` e `server/src/entities/pokemon/`. As rotas `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit` e `/pokemon/:id` estão no `router.js`. O cliente chama `/api/pokemon`. Items, Moves e Abilities continuam em `client/src/entities/` e nos mesmos URLs (`/items`, `/moves`, `/abilities`); os Items já falam com `/api/items` (`server/src/entities/items/`). · **Pokémon** lives in `client/src/features/pokemon/` and `server/src/entities/pokemon/`. The `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit`, and `/pokemon/:id` routes are in `router.js`. The client calls `/api/pokemon`. Items, Moves, and Abilities stay under `client/src/entities/` and keep the same URLs; Items already talk to `/api/items` (`server/src/entities/items/`).
 
 **Porquê esta forma · Why this shape**
 
-O ecrã Pokémon chama-se `*Page.vue` e a criação `PokemonCreatePage.vue`. O nome da rota continua `pokemon-new`. A entrada pública é `pokemon.api.js`. Items, Moves e Abilities não foram movidos: os seus ecrãs e os endpoints `/item/`, `/move/` e `/ability/` ficam nos ficheiros originais. O Pokémon importa `useLoad.js` tal como está. O cliente é JavaScript. O logger de desenvolvimento continua em `client/src/entities/Pokemon/api/development/log.js` e é reexportado por `app/development/index.js`. · Pokémon screens are `*Page.vue` and the create screen is `PokemonCreatePage.vue`. The route name stays `pokemon-new`. The public module is `pokemon.api.js`. Items, Moves, and Abilities were not moved: their screens and the `/item/`, `/move/`, and `/ability/` endpoints stay in the original files. Pokémon imports `useLoad.js` as it is. The client is JavaScript. The dev logger still lives at `client/src/entities/Pokemon/api/development/log.js` and is re-exported from `app/development/index.js`.
+O ecrã Pokémon chama-se `*Page.vue` e a criação `PokemonCreatePage.vue`. O nome da rota continua `pokemon-new`. A entrada pública é `pokemon.api.js`. Items, Moves e Abilities não foram movidos de pasta. Os endpoints `/move/` e `/ability/` ficam nos ficheiros originais; os Items passaram para `/api/items`. O Pokémon importa `useLoad.js` tal como está. O cliente é JavaScript. O logger de desenvolvimento continua em `client/src/entities/Pokemon/api/development/log.js` e é reexportado por `app/development/index.js`. · Pokémon screens are `*Page.vue` and the create screen is `PokemonCreatePage.vue`. The route name stays `pokemon-new`. The public module is `pokemon.api.js`. Items, Moves, and Abilities were not moved to another folder. The `/move/` and `/ability/` endpoints stay in the original files; Items moved to `/api/items`. Pokémon imports `useLoad.js` as it is. The client is JavaScript. The dev logger still lives at `client/src/entities/Pokemon/api/development/log.js` and is re-exported from `app/development/index.js`.
 
 ## Calendário · Calendar
 
@@ -140,6 +142,31 @@ O detalhe devolve `id`, `pokeNumber`, `name`, `types`, `height`, `weight`, `spri
 
 O formulário envia `type` (uma string), `height` em metros e `weight` em quilogramas. O MongoDB guarda `types` (array), altura em decímetros e peso em hectogramas. A resposta pública usa `id` (string do `_id`). A lista mostra o nome formatado; a chave da rota continua a ser o `id`.
 
+## Endpoints (Items)
+
+| Método | Caminho | O quê |
+|---|---|---|
+| GET | `/api/items?page=&limit=&q=&pocket=` | Lista paginada `{ count, page, pageSize, results }` (20 por página, máx. 50). `q` filtra o nome (sem distinguir maiúsculas), `pocket` filtra o bolso. |
+| GET | `/api/items/:id` | Um item, com o `move` resolvido por `populate` (`{ id, name, type }`). `:id` é o `_id`. |
+| POST | `/api/items` | Cria; 201 + `Location`. |
+| PUT | `/api/items/:id` | Substitui o item; o que não vier no corpo volta ao valor por defeito. 200. |
+| DELETE | `/api/items/:id` | Remove; 204. |
+
+Erros: **400** `{ "errors": { "campo": "mensagem" } }` quando a validação falha (inclui nome repetido, bolso inválido, custo negativo, URL do sprite inválido); **404** `{ "error": "..." }` quando o id não existe, está mal formado, ou a rota não existe. Nunca HTML e nunca 500 por causa de dados inválidos.
+
+| Campo | Tipo | Regras |
+|---|---|---|
+| `name` | String | obrigatório, `trim`, 2 a 60 caracteres, único |
+| `pocket` | String | obrigatório, um de `misc`, `medicine`, `pokeballs`, `machines`, `berries`, `mail`, `battle`, `key` |
+| `category` | String | obrigatório, `trim`, até 60 caracteres |
+| `cost` | Number | obrigatório, por defeito 0, entre 0 e 999999 |
+| `effect` | String | `trim`, até 500 caracteres |
+| `sprite` | String | URL `http(s)` ou vazio |
+| `move` | ObjectId → `Move` | opcional; o move que uma TM/HM ensina |
+| `createdAt`, `updatedAt` | Date | `timestamps` do Mongoose |
+
+**Relação Item → Move.** O `ref` fica do lado que tem "um": o Item guarda o `move` que ensina (as TMs/HMs), e o Move não guarda lista de itens. Decisão a confirmar com o Pedro (Moves): o model dele tem de se chamar `Move`. O servidor usa o model `Move` do Pedro se ele estiver registado; se ainda não existir, `server/src/entities/items/move-ref.js` regista (só nessa altura) um modelo mínimo com `name` e `type`, e o seed cria os 4 moves das TMs. O select de moves do formulário lê `GET /api/moves`; enquanto essa rota não existir, o formulário só oferece "sem move". · **Item → Move relation.** The `ref` sits on the "one" side: the Item holds the move it teaches (TMs/HMs). To confirm with Pedro: his model must be called `Move`. If his model is registered we use it; otherwise a minimal one is registered lazily and the seed creates the 4 TM moves. The form's move select reads `GET /api/moves`; until that route exists it only offers "no move".
+
 ## O que corrigimos do M1
 
 - O formulário já não guarda em memória: o POST vai para a API do grupo e sobrevive ao F5.
@@ -147,7 +174,11 @@ O formulário envia `type` (uma string), `height` em metros e `weight` em quilog
 - Há ecrã de edição em `/pokemon/:id/edit` e apagar no detalhe, com confirmação.
 - Os erros 400 da API aparecem ao lado do campo no mesmo `PokemonForm.vue`.
 - O Vite envia `/api` para `http://localhost:3000`.
-- Items, Moves e Abilities no cliente não foram reescritos.
+- Moves e Abilities no cliente não foram reescritos.
+- **Items (Diego):** o formulário já não guarda numa lista local em memória (`localStore.js` foi apagado): o POST vai para `/api/items` e o item continua lá depois do F5 e de reiniciar o servidor.
+- **Items:** há ecrã de edição em `/items/:id/edit`, que reutiliza o `ItemForm.vue`, e apagar no detalhe, com confirmação. Os erros 400 aparecem ao lado do campo e um 404 mostra "Item não encontrado" com Retry.
+- **Items:** o `getJSON` aceita `method` e `body` e os seus erros trazem `status` e `errors`; `getJSON(url)` continua a funcionar igual para Moves e Abilities.
+<!-- Diego: acrescenta aqui o que o professor apontou no M1 e o que corrigiste. -->
 
 ## Quem fez o quê · Who did what
 
@@ -155,12 +186,13 @@ O formulário envia `type` (uma string), `height` em metros e `weight` em quilog
 |---|---|---|
 | Tiago Leite | Pokémon | `client/src/features/pokemon/` + `server/src/entities/pokemon/` |
 | Pedro Silva | Moves | `client/src/entities/moves/` |
-| Diego Vilela | Items | `client/src/entities/items/` + `client/src/useLoad.js` |
+| Diego Vilela | Items | `client/src/entities/items/` + `server/src/entities/items/` + `server/data/items.json` + `client/src/useLoad.js` |
 | Elber António | Abilities | `client/src/entities/abilities/` |
 
 Notas sobre Items · Notes on Items:
 - A lista da PokéAPI só devolve `name` e `url`; o `api.js` extrai o id do `url` e o detalhe vai a `/item/{id}`.
-- A API é só de leitura: o formulário guarda numa lista local em memória (`localStore.js`) e os itens criados aparecem na lista marcados como _local_ (perdem-se ao recarregar). No M2 o mesmo formulário passa a fazer POST à nossa API.
+- No M2 a lista, o detalhe, a criação, a edição e o apagar falam com `/api/items`. A página, a pesquisa (`q`) e o filtro de bolso (`pocket`) ficam no URL. Os ids são o `_id` do MongoDB.
+- O seed (`server/data/items.json`) tem 16 itens escritos à mão a partir da PokéAPI (12 bolas e 4 TMs); as TMs apontam para um move pelo nome.
 
 Notas sobre Abilities · Notes on Abilities:
 - A lista da PokéAPI (`/ability/?limit=20&offset=N`) só devolve `name` e `url`; o `api.js` extrai o id do `url` e o detalhe vai a `/ability/{id}`. A página fica no URL (`?page=`), por isso back, reload e links partilháveis funcionam.
@@ -173,9 +205,10 @@ Notas sobre Abilities · Notes on Abilities:
 - **Onde · Where:** `server/src/` (esqueleto e `entities/pokemon/`), `server/data/pokemon.json`, `client/src/features/pokemon/`, rotas Pokémon em `client/src/router.js`, proxy em `client/vite.config.js`, `scripts/manage-console.mjs`, `scripts/manage-environment.mjs`, `README.md`.
 - **Como foi verificado · How it was checked:** `npm run test:pokemon-api` (34 testes simulados a `/api/pokemon`) e `cd server && npm test` (28 testes, sem Mongo, incluindo a verificação de tipos). Com o MongoDB local: `npm run seed` (10 documentos) e `GET /api/pokemon/1` devolve Bulbasaur com tipos, altura, peso, sprites e estatísticas, sem ability nem evoluções. No browser: lista de 10, pesquisa `25` abre o Pikachu, gravar a edição mantém as estatísticas, e um create sem estatísticas não mostra esse bloco. O registo de prova foi apagado e a lista voltou a 10.
 
-- **O quê · What:** Claude (Anthropic) gerou a entidade Items e o composable `useLoad`, e atualizou `router.js` e `Home.vue`.
-- **Onde · Where:** `client/src/entities/items/*`, `client/src/useLoad.js`, `client/src/router.js`, `client/src/Home.vue` e esta secção do README.
-- **Como foi verificado · How it was checked:** `npm run build` sem erros, `api.js` testada com respostas simuladas da PokéAPI e teste manual no browser (lista, página 2, detalhe, reload do detalhe, formulário em `/items/new` e botão voltar).
+**Items (Diego Vilela):**
+- **O quê · What:** Claude (Anthropic) gerou o M1 (entidade Items e composable `useLoad`) e o M2: a API Express e Mongoose de Items (model com `ref` para Move, router CRUD com `?page`, `?q` e `?pocket`, seed), `server/data/items.json`, e no cliente o `api.js`, `ItemsList`, `ItemDetail`, `ItemForm`, `ItemNew` e `ItemEdit` sobre `/api/items`. Adaptou o código ao esqueleto do servidor do Tiago e acrescentou `method` e `body` ao `getJSON`. · Claude (Anthropic) generated M1 (Items entity and `useLoad`) and M2: the Express and Mongoose Items API, the seed, and the client screens over `/api/items`, adapted to Tiago's server skeleton.
+- **Onde · Where:** `server/src/entities/items/*`, `server/data/items.json`, `client/src/entities/items/*`, `client/src/api/getJSON.js`, `client/src/useLoad.js`, uma linha em `server/src/app.js`, três em `server/src/seed.js`, uma asserção em `server/test/files.test.mjs`, `client/src/router.js` e esta secção do README.
+- **Como foi verificado · How it was checked:** `vite build` sem erros; `cd server && npm test` (28) e `npm run test:pokemon-api` (34) continuam a passar. O Claude testou o router real de Items com uma base de dados simulada (52 verificações HTTP: 200, 201, 204, 400 e 404 em JSON, id mal formado, seed duas vezes sem duplicar, populate) e o cliente no browser com o Vite (22 verificações: lista, pesquisa, filtro, detalhe, criar, editar, apagar, erros do servidor ao lado do campo, servidor em baixo). *Diego: acrescenta aqui o resultado do teu teste com o MongoDB local (seed duas vezes, curl, criar, F5 e reiniciar o servidor).*
 
 **Moves (Pedro Silva):**
 - **Moves e integração com `main`**

@@ -5,6 +5,7 @@ import Home from './Home.vue'
 import ItemsList from './entities/items/ItemsList.vue'
 import ItemDetail from './entities/items/ItemDetail.vue'
 import ItemNew from './entities/items/ItemNew.vue'
+import ItemEdit from './entities/items/ItemEdit.vue'
 import PokemonList from './features/pokemon/pages/PokemonListPage.vue'
 import PokemonDetail from './features/pokemon/pages/PokemonDetailPage.vue'
 import PokemonSearch from './features/pokemon/pages/PokemonSearchPage.vue'
@@ -23,6 +24,7 @@ const routes = [
   { path: '/items', name: 'items-list', component: ItemsList },
   { path: '/items/new', name: 'item-new', component: ItemNew },
   { path: '/items/:id', name: 'item-detail', component: ItemDetail },
+  { path: '/items/:id/edit', name: 'item-edit', component: ItemEdit },
   // Pokémon (Tiago): /pokemon/new, /pokemon/search e /pokemon/:id/edit têm de vir antes de /pokemon/:id. /pokemon/new, /pokemon/search and /pokemon/:id/edit must come before /pokemon/:id
   { path: '/pokemon', name: 'pokemon-list', component: PokemonList },
   { path: '/pokemon/new', name: 'pokemon-new', component: PokemonCreate },

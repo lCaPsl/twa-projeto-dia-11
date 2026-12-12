@@ -5,6 +5,7 @@ import express from 'express'
 import { config } from './config.js'
 import { errorHandler, notFound } from './errors.js'
 import { pokemonRouter } from './entities/pokemon/router.js'
+import { itemsRouter } from './entities/items/router.js'
 
 export const app = express()
 
@@ -15,6 +16,7 @@ app.get('/api/health', (_req, res) => {
 })
 
 app.use('/api/pokemon', pokemonRouter)
+app.use('/api/items', itemsRouter)
 
 if (config.env === 'production') {
   const dist = join(dirname(fileURLToPath(import.meta.url)), '../../client/dist')
