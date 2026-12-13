@@ -156,7 +156,7 @@ O formulário envia `type` (uma string), `height` em metros e `weight` em quilog
 | PUT | `/api/moves/:id` | Substitui os dados do move; 200. | 
 | DELETE | `/api/moves/:id` | Remove; 204. | 
 
-O cliente usa `/api/moves`; os dados persistem na coleção `moves`. O seed contém 10 exemplos, incluindo os quatro moves referenciados pelos Items. A listagem mantém paginação de 15 por página e a pesquisa devolve resultados até 1000. A relação Move → Pokémon guarda referências em `Move.pokemons`; usa `GET /api/moves?pokemon=<id>` para obter os moves associados a um Pokémon.
+O cliente usa `/api/moves`; os dados persistem na coleção `moves`. O seed contém 10 exemplos, incluindo os quatro moves referenciados pelos Items. A listagem mantém paginação de 15 por página e a pesquisa devolve resultados até 1000. A relação Move → Pokémon guarda referências em `Move.pokemons`. O servidor aceita `GET /api/moves?pokemon=<id>`; nenhum ecrã envia essa query. O mapa completo está na secção Relações. · The client uses `/api/moves`. The Move → Pokémon link is stored on `Move.pokemons`. The server accepts `GET /api/moves?pokemon=<id>`; no screen sends that query. The full map is in Relations.
 
 ## Endpoints (Items)
 
@@ -221,8 +221,36 @@ No servidor, o router de Items recusa um `move` que não exista e faz `populate`
 | `pokemons` em Move, lista de `ObjectId` para `Pokemon` | `server/src/entities/moves/model.js` | 
 | select e checkboxes | `client/src/entities/items/ItemForm.vue`, `client/src/entities/moves/components/MoveForm.vue` | 
 
+## Relações · Relations
+
+As relações guardadas apontam num só sentido: um Item aponta para um Move, e um Move aponta para vários Pokémon. O documento Pokémon não guarda moves, items nem abilities. Abilities continua em `https://pokeapi.co/api/v2/ability` e não escreve nestas coleções. · Stored relations point one way: an Item points at a Move, and a Move points at many Pokémon. A Pokémon document does not store moves, items, or abilities. Abilities still calls PokéAPI and does not write these collections.
+
+```text
+Item.move          →  Move
+Move.pokemons[]    →  Pokémon
+```
+
+| Ecrã · Screen | Outro endpoint · Other endpoint | O que faz · What it does |
+|---|---|---|
+| Items, criar e editar (`ItemForm.vue`) | `GET /api/moves?limit=100` | Enche o select “Teaches move”. O `POST` ou `PUT /api/items` envia o id escolhido em `move`. Se a lista falhar, o select fica vazio e o formulário continua. · Fills the move select. Create and update send the chosen id. A failed list leaves the select empty and the form still submits. |
+| Items, detalhe (`ItemDetail.vue`) | nenhum · none | `GET /api/items/:id` já traz `move` como `{ id, name, type }`. O nome liga a `move-detail`. · The item response already includes the move. The name links to the move screen. |
+| Moves, criar (`MoveForm.vue` em `MoveNew.vue`) | `GET /api/pokemon?page=&limit=50` | Percorre todas as páginas e mostra uma caixa por Pokémon. O `POST /api/moves` envia os ids em `pokemons`. Não há ecrã de edição de moves. · Walks every page and shows one checkbox per Pokémon. Create sends those ids. There is no move edit screen. |
+| Moves, detalhe (`MoveDetail.vue`) | nenhum · none | `GET /api/moves/:id` já traz `pokemons` como `[{ id, name }]`. Cada nome liga a `pokemon-detail`. · The move response already includes the Pokémon. Each name links to the Pokémon screen. |
+| Pokémon, lista (`PokemonListPage.vue`) | nenhum · none | Só o nome. O link é `/pokemon/<name>`. · The name only. The link is `/pokemon/<name>`. |
+| Pokémon, detalhe (`PokemonDetailPage.vue`) | `list` e `get` de Moves, Items e Abilities · their `list` and `get` | Chama essas funções sem alterar os ficheiros deles. Um move aparece quando o `get` do move traz este Pokémon em `pokemons`. Um item aparece quando o `get` do item ensina um desses moves. Uma ability aparece quando o `get` da ability inclui o nome. Um endereço com `_id` passa a ser `/pokemon/<name>`. O seed deixa `pokemons` vazio, por isso moves e items ficam em branco até alguém gravar um move com Pokémon. · Calls those functions and does not change their files. A move appears when that move’s `get` lists this Pokémon. An item appears when its `get` teaches one of those moves. An ability appears when its `get` includes the name. A document-id address becomes `/pokemon/<name>`. The seed leaves `pokemons` empty, so moves and items stay blank until someone saves a move with a Pokémon. |
+| Abilities | PokéAPI `/ability/` | O detalhe mostra nomes vindos dessa resposta. O que o formulário cria fica em memória. · Detail shows names from that payload. Creates stay in memory. |
+
+No servidor, o router de Items recusa um `move` que não exista e faz `populate` de `name` e `type`. O router de Moves recusa um id de Pokémon que não exista e faz `populate` de `name` na lista e no detalhe. O seed grava Pokémon, depois Moves, depois Items: o `moveName` de uma TM passa a ser o `_id` do Move. · On the server, Items rejects a missing move and populates `name` and `type`. Moves rejects a missing Pokémon and populates `name` on the list and the detail. Seed writes Pokémon, then Moves, then Items, and turns a TM `moveName` into a Move id.
+
+| Campo guardado · Stored field | Ficheiro · File |
+|---|---|
+| `move` em Item, `ObjectId` para `Move` | `server/src/entities/items/model.js` |
+| `pokemons` em Move, lista de `ObjectId` para `Pokemon` | `server/src/entities/moves/model.js` |
+| select e checkboxes | `client/src/entities/items/ItemForm.vue`, `client/src/entities/moves/components/MoveForm.vue` |
+
 ## O que corrigimos do M1
 
+ m2-abilities-elber
 * O formulário já não guarda em memória: o POST vai para a API do grupo e sobrevive ao F5.
 
 * Os identificadores da lista e do detalhe passaram a ser o `_id` do MongoDB. A pesquisa também aceita o nome e o número da Pokédex (`/pokemon/1` abre o Bulbasaur).
@@ -240,6 +268,8 @@ No servidor, o router de Items recusa um `move` que não exista e faz `populate`
 * **Items:** há ecrã de edição em `/items/:id/edit`, que reutiliza o `ItemForm.vue`, e apagar no detalhe, com confirmação. Os erros 400 aparecem ao lado do campo e um 404 mostra "Item não encontrado" com Retry.
 
 * **Items:** o `getJSON` aceita `method` e `body` e os seus erros trazem `status` e `errors`; `getJSON(url)` continua a funcionar igual para Moves e Abilities.
+
+<!-- Diego: acrescenta aqui o que o professor apontou no M1 e o que corrigiste.
 
 ## Quem fez o quê · Who did what
 

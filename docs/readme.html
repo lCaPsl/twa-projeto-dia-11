@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>README: TWA Dia 11</title>
+  <title>README: TWA · projeto</title>
   <link rel="stylesheet" href="assets/report.css" />
 </head>
 <body>
@@ -83,11 +83,13 @@ npm run test:pokemon-api</code></pre>
 ├── shared/api/get-json.js          fetch usado só pelo Pokémon
 ├── features/pokemon/               pokemon.api.js + api/ + pages/ + components/ + tests/
 └── entities/
-    ├── moves/                      Pedro Silva: /move/
-    ├── items/                      Diego Vilela: /item/
-    └── abilities/                  Elber António: /ability/
-server/                             API Express + MongoDB, a partir da Aula 08 (M2) · from Aula 08 (M2)</code></pre>
-    <p><strong>Pokémon</strong> vive em <code>client/src/features/pokemon/</code>. As rotas <code>/pokemon</code>, <code>/pokemon/new</code>, <code>/pokemon/search</code> e <code>/pokemon/:id</code> estão no <code>router.js</code>. Items, Moves e Abilities continuam em <code>client/src/entities/</code> e nos mesmos URLs. · <strong>Pokémon</strong> lives in <code>client/src/features/pokemon/</code>. Those four routes are in <code>router.js</code>. Items, Moves, and Abilities stay under <code>client/src/entities/</code> and keep the same URLs.</p>
+    ├── moves/                      Pedro Silva: /api/moves
+    ├── items/                      Diego Vilela: /api/items
+    └── abilities/                  Elber António: PokéAPI /ability/
+server/
+├── data/                           pokemon.json · items.json · moves.json
+└── src/entities/                   pokemon/ · items/ · moves/</code></pre>
+    <p><strong>Pokémon</strong> vive em <code>client/src/features/pokemon/</code>. As rotas <code>/pokemon</code>, <code>/pokemon/new</code>, <code>/pokemon/search</code>, <code>/pokemon/:id/edit</code> e <code>/pokemon/:id</code> estão no <code>router.js</code>. A lista mostra só o nome. O detalhe chama <code>list</code> e <code>get</code> de Moves, Items e Abilities e o endereço fica <code>/pokemon/&lt;name&gt;</code>. O mapa está na secção Relações do <code>README.md</code> e em <a href="relations.html">relations.html</a>. · <strong>Pokémon</strong> lives in <code>client/src/features/pokemon/</code>. Those routes are in <code>router.js</code>. The list shows the name only. The detail calls Moves, Items, and Abilities <code>list</code> and <code>get</code>, and the address is <code>/pokemon/&lt;name&gt;</code>. The map is in the README Relations section and on <a href="relations.html">relations.html</a>.</p>
 
     <h3>Porquê esta forma · Why this shape</h3>
     <table>

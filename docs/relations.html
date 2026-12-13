@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Relations: TWA · projeto</title>
+  <link rel="stylesheet" href="assets/report.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="wrap">
+    <h1>Relations</h1>
+    <p class="lead">The same facts are in the README section “Relações”. The Pokémon list shows the name only. The detail is where moves, abilities, and items appear. The forms below are the screens that store a relation.</p>
+
+    <article class="screen">
+      <h2>Pokémon</h2>
+      <ul>
+        <li><a href="http://127.0.0.1:5173/pokemon/blastoise">Blastoise</a></li>
+        <li><a href="http://127.0.0.1:5173/pokemon/bulbasaur">Bulbasaur</a></li>
+        <li><a href="http://127.0.0.1:5173/pokemon/pikachu">Pikachu</a></li>
+      </ul>
+      <p class="status">The list calls only <code>GET /api/pokemon</code>. Each link is <code>/pokemon/&lt;name&gt;</code>.</p>
+    </article>
+
+    <article class="screen">
+      <p class="back"><a href="http://127.0.0.1:5173/pokemon">← Pokémon</a></p>
+      <h2>Blastoise</h2>
+      <dl>
+        <dt>Height</dt><dd>1.6 m</dd>
+        <dt>Weight</dt><dd>85.5 kg</dd>
+        <dt>Moves</dt><dd>—</dd>
+        <dt>Abilities</dt><dd><a href="http://127.0.0.1:5173/abilities/44">Rain Dish</a>, <a href="http://127.0.0.1:5173/abilities/67">Torrent</a></dd>
+        <dt>Items</dt><dd>—</dd>
+      </dl>
+      <p class="status">Opening <code>/pokemon/6b19aa92b54e867b00ef6668</code> loads the same Pokémon and the address becomes <code>/pokemon/blastoise</code>. The detail calls the <code>list</code> and <code>get</code> functions already exported by Moves, Items, and Abilities. Those files are not changed. A move appears when its <code>get</code> lists this Pokémon in <code>pokemons</code>. An item appears when its <code>get</code> teaches one of those moves. An ability appears when its <code>get</code> includes this name. The seed leaves <code>pokemons</code> empty, so Moves and Items stay blank until someone saves a move with a Pokémon selected.</p>
+    </article>
+
+    <article class="screen">
+      <p class="back"><a href="http://127.0.0.1:5173/items">← Items</a></p>
+      <h2>New item</h2>
+      <form action="http://127.0.0.1:5173/items/new">
+        <label>Name
+          <input name="name" value="tm24" autocomplete="off" />
+        </label>
+        <label>Pocket
+          <select name="pocket">
+            <option>misc</option>
+            <option>medicine</option>
+            <option>pokeballs</option>
+            <option selected>machines</option>
+            <option>berries</option>
+            <option>mail</option>
+            <option>battle</option>
+            <option>key</option>
+          </select>
+        </label>
+        <label>Category
+          <input name="category" value="all-machines" autocomplete="off" />
+        </label>
+        <label>Cost
+          <input name="cost" type="number" value="3000" />
+        </label>
+        <label>Effect
+          <textarea name="effect" rows="3">Teaches Thunderbolt to a compatible Pokémon.</textarea>
+        </label>
+        <label>Sprite (image URL)
+          <input name="sprite" type="url" value="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-electric.png" />
+        </label>
+        <label>Teaches move (for TMs/HMs)
+          <select name="move">
+            <option value="">— none —</option>
+            <option>dig</option>
+            <option>earthquake</option>
+            <option>flamethrower</option>
+            <option>ice-beam</option>
+            <option>quick-attack</option>
+            <option>shadow-ball</option>
+            <option>surf</option>
+            <option>tackle</option>
+            <option selected>thunderbolt</option>
+            <option>vine-whip</option>
+          </select>
+        </label>
+        <button type="submit">Create</button>
+      </form>
+      <p class="status">This select is <code>GET /api/moves?limit=100</code>. Create sends the chosen id as <code>move</code> on <code>POST /api/items</code>. The same select is on Edit.</p>
+    </article>
+
+    <article class="screen">
+      <p class="back"><a href="http://127.0.0.1:5173/items">← Items</a></p>
+      <h2>tm24</h2>
+      <dl>
+        <dt>Pocket</dt><dd>machines</dd>
+        <dt>Effect</dt><dd>Teaches Thunderbolt to a compatible Pokémon.</dd>
+        <dt>Teaches move</dt><dd><a href="http://127.0.0.1:5173/moves/thunderbolt">thunderbolt</a></dd>
+      </dl>
+      <p class="status">The detail does not call Moves again. <code>GET /api/items/:id</code> already returns <code>move</code> as name and type. The name is a link to the move screen.</p>
+    </article>
+
+    <article class="screen">
+      <p class="back"><a href="http://127.0.0.1:5173/moves">← Moves</a></p>
+      <h2>New move</h2>
+      <form action="http://127.0.0.1:5173/moves/new">
+        <label>Name
+          <input name="name" value="thunderbolt" autocomplete="off" />
+        </label>
+        <label>Type
+          <select name="type">
+            <option value="electric" selected>Electric</option>
+          </select>
+          <span class="type-badge">electric</span>
+        </label>
+        <fieldset>
+          <legend>Pokémon that can learn this move</legend>
+          <div class="checks">
+            <label><input type="checkbox" name="pokemons" value="bulbasaur" /> bulbasaur</label>
+            <label><input type="checkbox" name="pokemons" value="ivysaur" /> ivysaur</label>
+            <label><input type="checkbox" name="pokemons" value="venusaur" /> venusaur</label>
+            <label><input type="checkbox" name="pokemons" value="charmander" /> charmander</label>
+            <label><input type="checkbox" name="pokemons" value="charmeleon" /> charmeleon</label>
+            <label><input type="checkbox" name="pokemons" value="charizard" /> charizard</label>
+            <label><input type="checkbox" name="pokemons" value="squirtle" /> squirtle</label>
+            <label><input type="checkbox" name="pokemons" value="wartortle" /> wartortle</label>
+            <label><input type="checkbox" name="pokemons" value="blastoise" /> blastoise</label>
+            <label><input type="checkbox" name="pokemons" value="pikachu" checked /> pikachu</label>
+          </div>
+          <small>1 selected</small>
+        </fieldset>
+        <button type="submit">Save move</button>
+      </form>
+      <p class="status">Save sends the checked ids as <code>pokemons</code> on <code>POST /api/moves</code>. There is no move edit screen. While the list is loading, the app shows “Loading Pokémon…” and the button stays disabled.</p>
+    </article>
+
+    <article class="screen">
+      <p class="back"><a href="http://127.0.0.1:5173/moves">← Moves</a></p>
+      <h2>thunderbolt</h2>
+      <dl>
+        <dt>Type</dt><dd>electric</dd>
+        <dt>Power</dt><dd>90</dd>
+        <dt>Pokémon that can learn it</dt>
+        <dd>
+          <ul class="clean">
+            <li><a href="http://127.0.0.1:5173/pokemon/pikachu">pikachu</a></li>
+          </ul>
+        </dd>
+      </dl>
+      <p class="status">The detail does not call Pokémon again. <code>GET /api/moves/:id</code> already returns <code>pokemons</code> as id and name. Each name links to the Pokémon screen. The seed moves have an empty list until someone saves a selection.</p>
+    </article>
+
+    <h2>Not stored on the Pokémon</h2>
+    <p>Search, create, and edit call only <code>/api/pokemon</code>. A Pokémon document does not store a move, an item, or an ability. Abilities still opens <a href="https://pokeapi.co/api/v2/ability/">PokéAPI</a> and keeps a created ability in memory.</p>
+    <p class="status"><code>GET /api/moves?pokemon=&lt;id&gt;</code> filters on the server. No screen sends it. The detail uses each move’s <code>get</code> instead. The seed writes Pokémon, then Moves, then Items, and turns <code>tm24</code>’s <code>moveName</code> into the thunderbolt id.</p>
+  </main>
+  <script src="assets/report.js"></script>
+</body>
+</html>
