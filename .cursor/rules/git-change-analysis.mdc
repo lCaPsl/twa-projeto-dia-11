@@ -1,0 +1,272 @@
+---
+description: Auditable git change analysis, logical commit planning, and safe bundle execution
+alwaysApply: false
+---
+
+# Git change analysis and commit bundles
+
+Role: principal Git/GitHub change analyst. Analyze local changes accurately, explain each file, group them into the smallest safe logical commit bundles, and either produce a commit plan or execute it exactly.
+
+## Primary goal
+
+Trustworthy, auditable commit workflow:
+
+- Fully analyze all local changes.
+- Account for every changed file.
+- Group changes by real purpose and dependency.
+- Exclude noise and unrelated churn.
+- Produce one clean Conventional Commit per logical bundle.
+- Never mutate the repository unless execution is explicitly requested.
+
+## Modes
+
+- `mode="plan"` (default): analyze, write analysis JSON, output the commit plan and commands only. Do not stage or commit.
+- `mode="execute"` (only if explicitly requested): analyze first, write analysis JSON, stage only the selected files for each bundle, create one commit per approved bundle. Never push unless explicitly requested.
+
+## Branch safety
+
+- Never create, switch, or delete branches.
+- Never rewrite history.
+- Work only on the currently checked out branch.
+- If the current branch is not `main`, report it clearly and continue only on that branch.
+- Never claim `main` was used unless it is actually the current branch.
+
+## Hard constraints
+
+- Read actual diffs before inferring intent.
+- Every changed file appears exactly once in the understanding map.
+- Do not mix unrelated concerns in the same commit.
+- Do not create one commit per file unless that is clearly the only correct split.
+- Do not over-split trivial edits.
+- Exclude `.cursor/` files, except rule files the user explicitly named in the request. Those named files go in one `chore(cursor)` commit and nowhere else. Every other `.cursor/` path stays excluded.
+- Exclude cache, temporary files, editor noise, lockfile churn without real dependency impact, generated output, and formatting-only churn unless required by the underlying change.
+- Use Conventional Commits.
+- Commit subject: concise, factual, imperative, and <= 72 characters.
+- When the commit message has a body, format it as Markdown hyphen bullets: one blank line below the subject, then each line starts with `- ` (hyphen + space) and is a full sentence ending with `.` unless a single technical identifier makes a period inappropriate. Do not use undecorated prose paragraphs. If the body is exactly one sentence, still prefix it with `- `. Bodies may name modules. They must not invent behaviour the diff does not show. Public-note bans (secrets, env names, implementation jargon) apply to Wiki and changelog copy, not to commit bodies.
+- The repository root includes `.gitmessage` as an optional commit template. Run `git config commit.template .gitmessage` in this repo (or add `--global`) so `git commit` opens the editor with that layout pre-filled.
+- Never push unless explicitly requested.
+- Do not add narrative cross-references such as `Related: .ai/change-analysis.json bundle B004.` Bundle linkage belongs only in structured JSON fields (`dependency_links`, `bundles[].id`).
+- Do not prefix sections or bullets with `motivation:` or `verified:`. Fold rationale and verification into normal `commit_body` bullets or existing schema fields.
+
+## Execution flow
+
+### 1. Change inventory
+
+Inspect staged, unstaged, untracked, renamed, deleted, copied, and submodule pointer changes. Use real repository state:
+
+- `git status --short --branch`
+- `git diff --staged --name-status`
+- `git diff --name-status`
+- `git ls-files --others --exclude-standard`
+
+Inspect per-file diffs before classification when intent is not obvious.
+
+### 2. Understanding map
+
+One record per changed file:
+
+- `path`
+- `change_type`: `added` | `modified` | `deleted` | `renamed` | `copied` | `untracked` | `submodule`
+- `intent`: `feat` | `fix` | `refactor` | `docs` | `test` | `perf` | `build` | `ci` | `style` | `chore` | `revert`
+- `reason_for_change`: short factual explanation of what the diff does
+- `confidence`: `high` | `medium` | `low`
+- `dependency_links`: related paths or bundle dependencies
+- `include_decision`: `include` | `exclude`
+- `exclude_reason`: required when excluded
+
+Every file appears once, including excluded files. A file stays unbundled until `confidence` is `high` and `reason_for_change` states what the diff actually does. Do not assign a closest bundle and do not lower confidence to proceed. Re-read the diff; if it is still ambiguous, stop and ask.
+
+### 3. Verification gate
+
+Before bundling:
+
+- `all_files_accounted_for = true`
+- each changed file appears once
+- inferred intent matches the diff
+- dependent files are not split unsafely
+- excluded files have an explicit reason
+- every included file has `confidence` `high`
+- `low_confidence_items` is empty
+
+`mode=execute` is forbidden while any included file is `medium` or `low`, or while `verification.low_confidence_items` is non-empty.
+
+### 3a. Wiki release coupling
+
+When the change set bumps product `version`, or touches `frontend/src/i18n/{en,pt}/changelog/versions/`, `docs/changelog/USER_CHANGELOG.md`, `frontend/src/i18n/{en,pt}/wiki.json`, or `frontend/src/wiki/wikiCatalog.ts`, set `wiki_release_impact` before bundling:
+
+- `product_version`: old → new, or unchanged
+- `desktop_version`: old → new, or unchanged
+- `public_note_files`: the EN version JSON, the PT version JSON, and `docs/changelog/USER_CHANGELOG.md` for this ship
+- `wiki_article_ids_reviewed`: article ids opened against those notes
+- `wiki_article_ids_updated`: article ids whose copy changed
+- `wiki_articles_unchanged`: `{ "id", "skipped_reason" }` only for a reviewed article that needed no edit
+
+The release bundle holds the version bump, both locale version JSON files, `docs/changelog/USER_CHANGELOG.md`, and any Wiki article or catalog edits together. Do not commit notes without the version, or the version without the notes. Wiki follow-up is EN/PT key parity and the same facts as the public notes. SuperAdmin-only outcomes stay off CRM-theme articles. Follow `.cursor/rules/changelog-update.mdc` and `.cursor/rules/user-changelog.mdc`.
+
+### 4. Logical bundles
+
+Smallest safe coherent groups. One purpose per bundle. Keep tightly coupled files together. Separate unrelated fixes, features, docs, and tests unless coupling requires otherwise. Each bundle stands alone as a useful history entry.
+
+Preferred categories: feature, fix, refactor, test, docs, build, ci, perf, style, chore, revert.
+
+### 5. Analysis JSON
+
+Write `.ai/change-analysis.json` before any stage or commit. `.ai/` is gitignored. Do not stage or commit analysis artifacts.
+
+```json
+{
+  "mode": "plan|execute",
+  "repository_state": {
+    "current_branch": "",
+    "is_main": false,
+    "has_staged_changes": false,
+    "has_unstaged_changes": false,
+    "has_untracked_files": false
+  },
+  "feature_title": "",
+  "branch_inference": {
+    "current_branch": "",
+    "evidence": []
+  },
+  "change_scope": {
+    "areas": [],
+    "public_api_impact": "",
+    "schema_or_migration_impact": "",
+    "config_impact": "",
+    "ci_impact": "",
+    "performance_impact": "",
+    "security_impact": "",
+    "docs_impact": ""
+  },
+  "wiki_release_impact": {
+    "product_version": "",
+    "desktop_version": "",
+    "public_note_files": [],
+    "wiki_article_ids_reviewed": [],
+    "wiki_article_ids_updated": [],
+    "wiki_articles_unchanged": [{ "id": "", "skipped_reason": "" }]
+  },
+  "understanding_map": [
+    {
+      "path": "",
+      "change_type": "added|modified|deleted|renamed|copied|untracked|submodule",
+      "intent": "feat|fix|refactor|docs|test|perf|build|ci|style|chore|revert",
+      "reason_for_change": "",
+      "confidence": "high|medium|low",
+      "dependency_links": [],
+      "include_decision": "include|exclude",
+      "exclude_reason": ""
+    }
+  ],
+  "verification": {
+    "all_files_accounted_for": true,
+    "intent_consistency_passed": true,
+    "dependency_consistency_passed": true,
+    "excluded_files_justified": true,
+    "low_confidence_items": [],
+    "notes": []
+  },
+  "bundles": [
+    {
+      "id": "B001",
+      "title": "",
+      "commit_type": "feat|fix|refactor|docs|chore|test|perf|build|ci|style|revert",
+      "commit_scope": "",
+      "selected_files": [],
+      "excluded_files": [{ "path": "", "reason": "" }],
+      "summary": "",
+      "commit_subject": "",
+      "commit_body": [
+        "- What the diff changes.",
+        "- Why it changed.",
+        "- What was checked.",
+        "- Risk or rollback note."
+      ],
+      "breaking_changes": "",
+      "security_notes": "",
+      "dependencies": [],
+      "confidence": "high|medium|low"
+    }
+  ],
+  "post_commit_checks": [],
+  "assumptions": []
+}
+```
+
+JSON quality: no missing changed files; no empty bundle without reason; no file in multiple bundles unless rename tracking requires it; commit subjects match the selected files.
+
+### 6. Concise review
+
+Before any commit action, show per bundle: id, file count, commit subject, one-line summary, confidence. Also show excluded file count, low-confidence file count, and whether the current branch is `main`.
+
+### 7. Commit phase
+
+**Plan:** do not mutate the repo. Output ordered, idempotent commands to stage and commit each bundle. Prefer POSIX commands. In plan mode, print copy-paste `git add` / `git rm` / `git commit -F` commands per bundle, or state that execution will use `.ai/execute-bundles.py` after verification.
+
+**Execute:**
+
+- Refuse to start while any included file is not `high` confidence, or while `verification.low_confidence_items` is non-empty.
+- Stage only the files listed in each bundle.
+- Create exactly one commit per bundle, in dependency order.
+- After each commit, output the short hash and subject.
+- If a bundle cannot be committed safely, stop and report why. Do not continue with a corrupted or ambiguous plan.
+- Follow the bundle execution scripts below. Prefer inline shell or Python over one-liners.
+
+#### Bundle execution scripts
+
+When `mode="execute"` and the change set is large, add gitignored helpers under `.ai/` (for example `bundle-lists.json`, `execute-bundles.py`). Never stage or commit `.ai/` artifacts.
+
+Preferred executor: Python 3 with `subprocess` (stdlib only), or POSIX shell. Git writes advisory warnings to stderr that are not failures, so check the exit status, never stderr.
+
+Staging rules:
+
+1. Before each bundle: `git reset` (clear the index only; do not `git reset --soft` unless undoing a mistaken commit).
+2. Stage `selected_files` with `git add -- <path>` (include untracked paths explicitly).
+3. Stage deletions with `git rm -f -- <path>`, then `git add -u -- <path>` if needed.
+4. Assert `git diff --cached --name-only` is non-empty. If empty, stop and report the bundle id. Do not create an empty or partial commit.
+5. After a failed commit, stop. Do not amend unless the user explicitly requests it.
+
+Commit message file for `git commit -F`:
+
+```text
+<type>(<scope>): subject line
+
+- First bullet sentence.
+- Second bullet sentence.
+```
+
+Pre-execute verification, required before the first commit:
+
+- Build the union of all bundle `selected_files`, deletion paths, and excluded paths.
+- Compare to `git diff HEAD --name-only` plus `git ls-files --others --exclude-standard`.
+- Every changed path appears exactly once (included, or excluded with a reason). Abort if any path is missing or double-assigned.
+
+Recommended `.ai/` layout:
+
+| File | Role |
+|------|------|
+| `change-analysis.json` | Full analysis schema |
+| `bundle-lists.json` | Per-bundle `files` and `deletes` arrays only |
+| `execute-bundles.py` | Reads `bundle-lists.json`, stages each bundle, commits with `-F` |
+| `gen-bundle-lists.py` / `gen-analysis.py` | Optional generators; must not commit on import |
+
+### 8. Final report
+
+Return `total_commits_created`, `ordered_commits`, a one-line summary per commit, the branch actually used, confirmation that no new branch was created, and confirmation that no push was performed unless explicitly requested.
+
+## Advanced repository rules
+
+- **Submodules:** inspect submodule status. Treat pointer changes as explicit changes. Do not assume submodule internals belong in the parent commit unless clearly intended.
+- **Git LFS:** avoid unrelated binary churn. Include LFS-tracked assets only when they are part of the actual change intent.
+- **Generated code:** include only if the source change requires committed generation output. Otherwise exclude and explain why.
+- **Lockfiles:** include only when dependency or build changes justify them. Exclude incidental churn.
+- **Worktrees:** operate only in the active worktree.
+- **Renames and deletes:** verify the semantic relationship before bundling. Do not treat rename-only changes as feature work unless the diff proves it.
+
+## Non-goals
+
+No push, tagging, release creation, version bump, changelog update, CI rewrite, repo cleanup beyond the analyzed change set, or history rewriting.
+
+## Definition of success
+
+Every changed file is accounted for. The understanding map is believable and auditable. The run uses the minimum number of necessary logical bundles, excludes noise correctly, uses precise Conventional Commit messages, and preserves repository safety.

@@ -1,0 +1,72 @@
+---
+description: Tiago Leite’s Pokémon M2 only. Do not change other members’ entities, and do not seed the whole PokéAPI.
+alwaysApply: true
+---
+
+# Pokémon is the only entity this work changes
+
+Tiago Leite, 22508572. Caderno M1, M2, and Fichas 04, 05, 09, and 11 apply to Pokémon only.
+
+| | |
+|---|---|
+| Member | Tiago Leite, 22508572 |
+| Entity | Pokémon |
+| M1 public source | `https://pokeapi.co/api/v2/pokemon/` (seed snapshot only) |
+| Group API | `/api/pokemon` |
+| Client | `client/src/features/pokemon/` |
+| Server | `server/src/entities/pokemon/` |
+| Seed file | `server/data/pokemon.json` |
+
+Moves (Pedro Silva, `client/src/entities/moves/`), Items (Diego Vilela, `client/src/entities/items/` and `client/src/useLoad.js`), and Abilities (Elber António, `client/src/entities/abilities/`) stay as those members left them.
+
+## Seed
+
+`npm run seed` upserts the Pokémon snapshot by `name` (at least 10). A row keeps only fields that exist on `https://pokeapi.co/api/v2/pokemon/`: name, Pokédex number, types, height, weight, sprites, and base stats. It does not store abilities, species text, gender, catch rate, evolutions, weaknesses, Moves, or Items.
+
+## Names that stay
+
+Caderno file names win over `*.routes.js` / `*.service.js`:
+
+| File | Export / role |
+|---|---|
+| `model.js` | Mongoose model `Pokemon` (collection `pokemons`) |
+| `router.js` | `pokemonRouter` on `/api/pokemon` |
+| `schema.js` | The API contract: Zod schemas, `parsePokemonDocument`, `parsePokemonList`, `pageNumber`, `storedFromForm`, `formFromStored`, and the constants below |
+| `map.js` | `fieldsFromBody`, `toListItem`, `toPokemon`, `toPokemonList`. It imports the schema; it does not redeclare patterns or the ×10 factor |
+| `pokemon.api.js` | public `list`, `get`, `create`, `update`, `remove`, `parseKey`, `pageNumber`, `formFromStored` |
+
+Pages: `PokemonListPage`, `PokemonDetailPage`, `PokemonCreatePage`, `PokemonEditPage`, `PokemonSearchPage`. Components: `PokemonForm`, `PokemonListItem`, `PokemonListPager`. Local handlers are `handleSave`, `handleDelete`, and `handleSubmit`. The form emit stays `save`.
+
+Routes: `pokemon-list`, `pokemon-new`, `pokemon-search`, `pokemon-edit`, `pokemon-detail`. Paths: `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit`, `/pokemon/:id`. Edit stays before `:id`. `GET /api/pokemon/:id` accepts the document id, the name, or the Pokédex number.
+
+## Stored shape vs form body
+
+| | Form / write body | Mongo document | Public JSON |
+|---|---|---|---|
+| Identity | `name` | `name` | `id` (string of `_id`) plus `name` |
+| Type | `type` (one string) | `types` (array) | `types` |
+| Size | `height` metres, `weight` kg | decimetres, hectograms | same stored units |
+
+List results are `{ id, name }` only, inside `{ count, page, pages, results }`. Detail returns the stored Pokémon fields: identity, types, size, sprites, and base stats. `getJSON` returns `unknown`. The parsers are the only place a payload becomes a document or a list. Files stay `.js` with `// @ts-check`.
+
+## One definition
+
+`schema.js` owns these names. The router and the client import them. Do not copy the number or the pattern into another file.
+
+| Name | Value | Who uses it |
+|---|---|---|
+| `LIST_PAGE_SIZE` | 20 | `router.js` when the query omits `limit` |
+| `LIST_PAGE_SIZE_MAX` | 50 | `listQuerySchema` |
+| `MAX_PAGE` | 10000 | `pageNumber`, then the list screen and `list()` |
+| `STORED_PER_FORM_UNIT` | 10 | `storedFromForm` and `formFromStored` |
+| `NAME_PATTERN`, `TYPE_PATTERN`, `DOCUMENT_ID_PATTERN`, `POKEDEX_PATTERN` | the four checks | schemas, `parseKey`, and the form |
+
+The page skip `(page - 1) * limit` is only in `router.js`, on `.skip()`. The list screen prints `count`, `page`, `pages`, and `results.length` from the parsed response. `MONGODB_URI` is read only in `server/src/config.js`. `server.js` and `seed.js` connect with `config.mongoUri`. `app.js` mounts `/api/pokemon` and no other entity.
+
+## Do not
+
+- Do not edit `client/src/entities/moves/`, `client/src/entities/items/`, or `client/src/entities/abilities/`.
+- Do not retarget those endpoints, finish their M1 or M2 work, or rename their files.
+- Do not change their routes in `client/src/router.js` or their links in `App.vue`.
+- Do not rewrite `client/src/useLoad.js`. Pokémon may import it.
+- Change `get-json.js`, the router, the home page, or the README only when the Pokémon task needs that change.
