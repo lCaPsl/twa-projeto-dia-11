@@ -4,6 +4,7 @@ const pages = [
   ["integration.html", "PokéAPI"],
   ["group.html", "Group"],
   ["structure.html", "Structure"],
+  ["relations.html", "Relations"],
   ["criteria.html", "Criteria"],
   ["declaration.html", "AI declaration"],
 ]
@@ -18,8 +19,15 @@ if (header) {
       return `<a href="${href}"${current}>${label}</a>`
     })
     .join("")
+  const app = [
+    ["http://127.0.0.1:5173/", "Home"],
+    ["http://127.0.0.1:5173/items", "Items"],
+    ["http://127.0.0.1:5173/pokemon", "Pokémon"],
+    ["http://127.0.0.1:5173/moves", "Moves"],
+    ["http://127.0.0.1:5173/abilities", "Abilities"],
+  ].map(([href, label]) => `<a href="${href}">${label}</a>`).join("")
   header.className = "wrap"
-  header.innerHTML = `<p class="kicker">TWA 2026/27 · ISLA Gaia · Turma Dia · group 11</p><nav class="site" aria-label="Report sections">${links}</nav>`
+  header.innerHTML = `<nav class="site" aria-label="Report sections">${links}</nav><p class="status">Running app at <a href="http://127.0.0.1:5173/">http://127.0.0.1:5173/</a></p><nav class="app-nav" aria-label="Application">${app}</nav>`
 }
 
 document.querySelectorAll(".filters button").forEach((button) => {

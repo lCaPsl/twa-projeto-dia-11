@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PokéAPI integration: TWA Dia 11</title>
+  <title>Pokémon API: TWA · projeto</title>
   <link rel="stylesheet" href="assets/report.css" />
 </head>
 <body>
@@ -33,7 +33,8 @@
         <tr><td>Routes</td><td><code>/pokemon</code>, <code>/pokemon/search</code>, <code>/pokemon/new</code>, <code>/pokemon/:id/edit</code>, <code>/pokemon/:id</code></td></tr>
       </tbody>
     </table>
-    <p>The route parameter is <code>:id</code>. The value may be a MongoDB id, a name, or a Pokédex number. <code>get</code> sends that value to <code>GET /api/pokemon/:id</code>.</p>
+    <p>The route parameter is <code>:id</code>. The value may be a MongoDB id, a name, or a Pokédex number. <code>get</code> sends that value to <code>GET /api/pokemon/:id</code>. The list links and the detail address use the name. A MongoDB id in the address is replaced with that name.</p>
+    <p>The list calls only <code>/api/pokemon</code>. The detail also calls the <code>list</code> and <code>get</code> functions exported by Moves, Items, and Abilities, and does not change those files. The Moves create form calls <code>GET /api/pokemon</code> to choose which Pokémon can learn a move. That link is stored on the Move, not on the Pokémon. The full map is on the <a href="relations.html">Relations</a> page.</p>
 
     <h2>Security</h2>
     <ul class="clean">
@@ -80,7 +81,7 @@ cd ../server &amp;&amp; npm test</code></pre>
       <thead><tr><th>Check</th><th>Result</th></tr></thead>
       <tbody>
         <tr><td><code>npm run test:pokemon-api</code></td><td>Pass. 34 mocked tests against <code>/api/pokemon</code>. The script is <code>node src/features/pokemon/tests/run.mjs</code>.</td></tr>
-        <tr><td><code>cd server &amp;&amp; npm test</code></td><td>Pass. 28 tests, including the strict typecheck. They do not open MongoDB.</td></tr>
+        <tr><td><code>cd server &amp;&amp; npm test</code></td><td>Pass. 36 tests, including the Pokémon typecheck and the Moves checks. They do not open MongoDB.</td></tr>
         <tr><td>Live API</td><td>With MongoDB up: seed count 10, <code>GET /api/pokemon/1</code> returns Bulbasaur, and a create, update, and delete left the list at 10.</td></tr>
       </tbody>
     </table>
@@ -100,7 +101,7 @@ cd ../server &amp;&amp; npm test</code></pre>
       <li>List, detail, search, create, edit, and delete.</li>
       <li>Input validation, abort, and timeout.</li>
       <li>Root console <code>manage.ps1</code> deploys MongoDB, the seed, Express, and Vite.</li>
-      <li>Client tests (34) and server tests (28) pass.</li>
+      <li>Client tests (34) and server tests (36) pass.</li>
     </ul>
   </main>
   <script src="assets/report.js"></script>
