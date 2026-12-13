@@ -183,7 +183,7 @@ Erros: **400** `{ "errors": { "campo": "mensagem" } }` quando a validação falh
 - Há ecrã de edição em `/pokemon/:id/edit` e apagar no detalhe, com confirmação.
 - Os erros 400 da API aparecem ao lado do campo no mesmo `PokemonForm.vue`.
 - O Vite envia `/api` para `http://localhost:3000`.
-- Moves e Abilities no cliente não foram reescritos.
+- Abilities no cliente não foram reescritos.
 - **Items (Diego):** o formulário já não guarda numa lista local em memória (`localStore.js` foi apagado): o POST vai para `/api/items` e o item continua lá depois do F5 e de reiniciar o servidor.
 - **Items:** há ecrã de edição em `/items/:id/edit`, que reutiliza o `ItemForm.vue`, e apagar no detalhe, com confirmação. Os erros 400 aparecem ao lado do campo e um 404 mostra "Item não encontrado" com Retry.
 - **Items:** o `getJSON` aceita `method` e `body` e os seus erros trazem `status` e `errors`; `getJSON(url)` continua a funcionar igual para Moves e Abilities.
@@ -194,7 +194,7 @@ Erros: **400** `{ "errors": { "campo": "mensagem" } }` quando a validação falh
 | Membro · Member | Entidade · Entity | Pasta · Folder |
 |---|---|---|
 | Tiago Leite | Pokémon | `client/src/features/pokemon/` + `server/src/entities/pokemon/` |
-| Pedro Silva | Moves | `client/src/entities/moves/` |
+| Pedro Silva | Moves | `client/src/entities/moves/` + `server/src/entities/moves/` + `server/data/moves.json` |
 | Diego Vilela | Items | `client/src/entities/items/` + `server/src/entities/items/` + `server/data/items.json` + `client/src/useLoad.js` |
 | Elber António | Abilities | `client/src/entities/abilities/` |
 
