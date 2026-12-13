@@ -1,0 +1,12 @@
+[
+  { "name": "tackle", "moveNumber": 33, "type": "normal", "damageClass": "physical", "power": 40, "accuracy": 100, "pp": 35, "priority": 0, "effect": "A straightforward physical attack that makes contact with the target." },
+  { "name": "thunderbolt", "moveNumber": 85, "type": "electric", "damageClass": "special", "power": 90, "accuracy": 100, "pp": 15, "priority": 0, "effect": "A special electric attack that can leave its target paralyzed." },
+  { "name": "ice-beam", "moveNumber": 58, "type": "ice", "damageClass": "special", "power": 90, "accuracy": 100, "pp": 10, "priority": 0, "effect": "A special ice attack that can freeze its target." },
+  { "name": "flamethrower", "moveNumber": 53, "type": "fire", "damageClass": "special", "power": 90, "accuracy": 100, "pp": 15, "priority": 0, "effect": "A special fire attack that can burn its target." },
+  { "name": "dig", "moveNumber": 91, "type": "ground", "damageClass": "physical", "power": 80, "accuracy": 100, "pp": 10, "priority": 0, "effect": "The user spends a turn underground before making a physical ground attack." },
+  { "name": "quick-attack", "moveNumber": 98, "type": "normal", "damageClass": "physical", "power": 40, "accuracy": 100, "pp": 30, "priority": 1, "effect": "A quick physical strike that usually acts before other moves." },
+  { "name": "surf", "moveNumber": 57, "type": "water", "damageClass": "special", "power": 90, "accuracy": 100, "pp": 15, "priority": 0, "effect": "A special water attack that can hit several nearby targets." },
+  { "name": "vine-whip", "moveNumber": 22, "type": "grass", "damageClass": "physical", "power": 45, "accuracy": 100, "pp": 25, "priority": 0, "effect": "A physical grass attack delivered with flexible vine-like strands." },
+  { "name": "shadow-ball", "moveNumber": 247, "type": "ghost", "damageClass": "special", "power": 80, "accuracy": 100, "pp": 15, "priority": 0, "effect": "A special ghost attack that may lower the target's special defense." },
+  { "name": "earthquake", "moveNumber": 89, "type": "ground", "damageClass": "physical", "power": 100, "accuracy": 100, "pp": 10, "priority": 0, "effect": "A powerful ground attack that can strike nearby Pokémon." }
+]

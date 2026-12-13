@@ -51,6 +51,26 @@ test('point 3: GET /api/pokemon?page=abc is 400 { errors.page }', async () => {
   assert.equal(typeof body.errors.page, 'string')
 })
 
+test('Moves reject invalid input before attempting a MongoDB write', async () => {
+  const res = await fetch(`${base}/api/moves`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: '../admin', type: 'unknown', damageClass: 'other' }),
+  })
+  const body = await json(res)
+  assert.equal(res.status, 400)
+  assert.equal(typeof body.errors.name, 'string')
+  assert.equal(typeof body.errors.type, 'string')
+  assert.equal(typeof body.errors.damageClass, 'string')
+})
+
+test('Moves reject an invalid page query before attempting a MongoDB read', async () => {
+  const res = await fetch(`${base}/api/moves?page=abc`)
+  const body = await json(res)
+  assert.equal(res.status, 400)
+  assert.equal(typeof body.errors.page, 'string')
+})
+
 test('point 3: invalid JSON body is 400 JSON, not 500', async () => {
   const res = await fetch(`${base}/api/pokemon`, {
     method: 'POST',

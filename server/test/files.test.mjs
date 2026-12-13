@@ -72,14 +72,15 @@ test('point 10: manage TUI seeds, starts Express and Vite, and has a production 
   assert.match(ps1, /manage-console\.mjs/)
 })
 
-test('point 7: /api/pokemon is mounted, MONGODB_URI is read once, and unknown routes are JSON', () => {
+test('point 7: entity APIs are mounted, MONGODB_URI is read once, and unknown routes are JSON', () => {
   const app = read('src/app.js')
   const config = read('src/config.js')
   const server = read('src/server.js')
   const seed = read('src/seed.js')
   assert.match(app, /app\.use\('\/api\/pokemon'/)
   assert.match(app, /app\.use\('\/api\/items'/)
-  assert.doesNotMatch(app, /\/api\/(moves|abilities)/)
+  assert.match(app, /app\.use\('\/api\/moves'/)
+  assert.doesNotMatch(app, /\/api\/abilities/)
   assert.match(app, /errorHandler/)
   assert.match(app, /notFound/)
   assert.match(config, /process\.env\.MONGODB_URI/)
@@ -88,4 +89,17 @@ test('point 7: /api/pokemon is mounted, MONGODB_URI is read once, and unknown ro
   assert.match(server, /mongoose\.connect\(config\.mongoUri/)
   assert.match(seed, /mongoose\.connect\(config\.mongoUri/)
   assert.match(server, /config\.port/)
+})
+
+test('Moves seed contains every move referenced by the Items seed', () => {
+  const moves = JSON.parse(read('data/moves.json'))
+  const items = JSON.parse(read('data/items.json'))
+  const names = new Set(moves.map((move) => move.name))
+  assert.ok(moves.length >= 10)
+  assert.equal(names.size, moves.length)
+  for (const { moveName } of items) {
+    if (moveName) assert.ok(names.has(moveName), `${moveName} must be seeded`)
+  }
+  const seed = read('src/seed.js')
+  assert.ok(seed.indexOf('seedMoves') < seed.indexOf('seedItems'))
 })

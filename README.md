@@ -81,8 +81,6 @@ Produção local · Local production: `vite build`, then `NODE_ENV=production np
 
 Requisitos · Requirements: Node.js 22 LTS, npm 10, Git, MongoDB local.
 
-O `seed` pode correr duas vezes: faz upsert pelo `name` na coleção `pokemons` e não duplica documentos. A amostra está em `server/data/pokemon.json` (10 Pokémon). Carrega também os Items: upsert pelo `name` na coleção `items`, amostra em `server/data/items.json` (16 itens). Não carrega Moves nem Abilities. A PokéAPI é a fonte dessas amostras, não o URL do cliente. · Seed may run twice: it upserts by `name` into the `pokemons` collection and does not duplicate documents. The snapshot is `server/data/pokemon.json` (10 Pokémon). It also loads the Items: upsert by `name` into the `items` collection, snapshot in `server/data/items.json` (16 items). It does not load Moves or Abilities. PokéAPI is the source of those snapshots, not the client URL.
-
 ## Estrutura · Structure
 
 ```
@@ -101,18 +99,19 @@ client/src/
     └── abilities/                  Elber António: /ability/
 server/
 ├── .env.example                    PORT e MONGODB_URI
-├── data/pokemon.json · items.json  amostras do seed (≥ 10 cada)
+├── data/pokemon.json · items.json · moves.json  amostras do seed (≥ 10 cada)
 └── src/
     ├── server.js                   listen + mongoose.connect
-    ├── app.js                      /api/pokemon · /api/items
+    ├── app.js                      /api/pokemon · /api/items · /api/moves
     ├── config.js                   PORT, MONGODB_URI
     ├── errors.js · validate.js
     └── entities/
         ├── pokemon/                model.js, schema.js, router.js, map.js
-        └── items/                  model.js, router.js, seed.js, move-ref.js (Diego)
+        ├── items/                  model.js, router.js, seed.js, move-ref.js (Diego)
+        └── moves/                  model.js, schema.js, map.js, router.js, seed.js (Pedro)
 ```
 
-**Pokémon** vive em `client/src/features/pokemon/` e `server/src/entities/pokemon/`. As rotas `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit` e `/pokemon/:id` estão no `router.js`. O cliente chama `/api/pokemon`. Items, Moves e Abilities continuam em `client/src/entities/` e nos mesmos URLs (`/items`, `/moves`, `/abilities`); os Items já falam com `/api/items` (`server/src/entities/items/`). · **Pokémon** lives in `client/src/features/pokemon/` and `server/src/entities/pokemon/`. The `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit`, and `/pokemon/:id` routes are in `router.js`. The client calls `/api/pokemon`. Items, Moves, and Abilities stay under `client/src/entities/` and keep the same URLs; Items already talk to `/api/items` (`server/src/entities/items/`).
+**Pokémon** vive em `client/src/features/pokemon/` e `server/src/entities/pokemon/`. As rotas `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit` e `/pokemon/:id` estão no `router.js`. O cliente chama `/api/pokemon`. Items, Moves e Abilities continuam em `client/src/entities/`; Items e Moves usam `/api/items` e `/api/moves`, enquanto Abilities mantém o endpoint original. · **Pokémon** lives in `client/src/features/pokemon/` and `server/src/entities/pokemon/`. The `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit`, and `/pokemon/:id` routes are in `router.js`. The client calls `/api/pokemon`. Items, Moves, and Abilities stay under `client/src/entities/`; Items and Moves use `/api/items` and `/api/moves`, while Abilities keeps its original endpoint.
 
 **Porquê esta forma · Why this shape**
 
@@ -142,6 +141,18 @@ O detalhe devolve `id`, `pokeNumber`, `name`, `types`, `height`, `weight`, `spri
 
 O formulário envia `type` (uma string), `height` em metros e `weight` em quilogramas. O MongoDB guarda `types` (array), altura em decímetros e peso em hectogramas. A resposta pública usa `id` (string do `_id`). A lista mostra o nome formatado; a chave da rota continua a ser o `id`.
 
+## Endpoints (Moves)
+
+| Método | Caminho | O quê |
+|---|---|---|
+| GET | `/api/moves?page=&q=&limit=` | Lista paginada `{ count, page, pages, results }`; `q` pesquisa por nome, id MongoDB ou número original do move. |
+| GET | `/api/moves/:id` | Um move, pelo `_id` MongoDB, nome ou número original. |
+| POST | `/api/moves` | Cria um move; 201 + `Location`. |
+| PUT | `/api/moves/:id` | Substitui os dados do move; 200. |
+| DELETE | `/api/moves/:id` | Remove; 204. |
+
+O cliente usa `/api/moves`; os dados persistem na coleção `moves`. O seed contém 10 exemplos, incluindo os quatro moves referenciados pelos Items. A listagem mantém paginação de 15 por página e a pesquisa devolve resultados até 1000.
+
 ## Endpoints (Items)
 
 | Método | Caminho | O quê |
@@ -164,8 +175,6 @@ Erros: **400** `{ "errors": { "campo": "mensagem" } }` quando a validação falh
 | `sprite` | String | URL `http(s)` ou vazio |
 | `move` | ObjectId → `Move` | opcional; o move que uma TM/HM ensina |
 | `createdAt`, `updatedAt` | Date | `timestamps` do Mongoose |
-
-**Relação Item → Move.** O `ref` fica do lado que tem "um": o Item guarda o `move` que ensina (as TMs/HMs), e o Move não guarda lista de itens. Decisão a confirmar com o Pedro (Moves): o model dele tem de se chamar `Move`. O servidor usa o model `Move` do Pedro se ele estiver registado; se ainda não existir, `server/src/entities/items/move-ref.js` regista (só nessa altura) um modelo mínimo com `name` e `type`, e o seed cria os 4 moves das TMs. O select de moves do formulário lê `GET /api/moves`; enquanto essa rota não existir, o formulário só oferece "sem move". · **Item → Move relation.** The `ref` sits on the "one" side: the Item holds the move it teaches (TMs/HMs). To confirm with Pedro: his model must be called `Move`. If his model is registered we use it; otherwise a minimal one is registered lazily and the seed creates the 4 TM moves. The form's move select reads `GET /api/moves`; until that route exists it only offers "no move".
 
 ## O que corrigimos do M1
 

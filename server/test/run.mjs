@@ -2,6 +2,7 @@ import { tests } from './harness.mjs'
 import './schema.test.mjs'
 import './contract.test.mjs'
 import './types.test.mjs'
+import './moves.test.mjs'
 import './files.test.mjs'
 import { closeHttp } from './http.test.mjs'
 

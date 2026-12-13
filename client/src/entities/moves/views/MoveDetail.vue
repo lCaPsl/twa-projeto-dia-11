@@ -20,7 +20,7 @@ const { status, error, data: move, reload } = useLoad((signal) => {
     Error: {{ error }} <button type="button" @click="reload">Retry</button>
   </p>
   <article v-else>
-    <h2>{{ move.name }} <small v-if="move.local">(local)</small></h2>
+    <h2>{{ move.name }}</h2>
     <dl>
       <dt>Type</dt><dd><MoveTypeBadge :type="move.type" /></dd>
       <dt>Damage class</dt><dd>{{ move.damageClass || '—' }}</dd>

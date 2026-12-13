@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import mongoose from 'mongoose'
 import { config } from './config.js'
 import { Pokemon } from './entities/pokemon/model.js'
+import { seedMoves } from './entities/moves/seed.js'
 import { seedItems } from './entities/items/seed.js'
 
 const dataUrl = new URL('../data/pokemon.json', import.meta.url)
@@ -40,6 +41,8 @@ for (const row of rows) {
 }
 
 console.log(`seed: ${upserted} Pokémon (run again to refresh the same names)`)
+
+console.log(`seed: ${await seedMoves()} Moves (run again to refresh the same names)`)
 
 console.log(`seed: ${await seedItems()} Items (run again to refresh the same names)`)
 await mongoose.disconnect()
