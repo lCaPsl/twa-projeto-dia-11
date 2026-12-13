@@ -5,13 +5,16 @@ import { getJSON } from '../../api/getJSON.js'
 const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api') + '/abilities'
 export const PAGE_SIZE = 20
 
-// Devolve { count, results: [{ id, name }] } — mesmo formato que o M1.
-// Returns { count, results: [{ id, name }] } — same shape as M1.
+// Devolve { count, results: [{ id, name }] }.
+// Returns { count, results: [{ id, name }] }.
 export async function list(page = 1, signal) {
   const data = await getJSON(`${BASE}?limit=${PAGE_SIZE}&page=${page}`, { signal })
   return {
-    count: data.total,
-    results: data.results.map((a) => ({ id: a._id, name: a.name })),
+    count: data.count ?? data.total ?? 0,
+    results: (data.results ?? []).map((a) => ({
+      id: a.id ?? a._id,
+      name: a.name,
+    })),
   }
 }
 
@@ -19,19 +22,20 @@ export async function list(page = 1, signal) {
 // One ability, only the fields the screen uses.
 export async function get(id, signal) {
   const a = await getJSON(`${BASE}/${id}`, { signal })
+  const pokemonList = Array.isArray(a.pokemons) ? a.pokemons : (a.pokemon ?? [])
   return {
-    id: a._id,
+    id: a.id ?? a._id,
     name: a.name,
     generation: a.generation ?? '',
     isMainSeries: a.isMainSeries,
     effect: a.shortEffect ?? a.effect ?? '',
-    pokemonCount: a.pokemon?.length ?? 0,
-    pokemon: (a.pokemon ?? []).slice(0, 10).map((p) => p.name ?? String(p)),
+    pokemonCount: pokemonList.length,
+    pokemon: pokemonList.slice(0, 10).map((p) => (typeof p === 'string' ? p : (p?.name ?? String(p)))),
   }
 }
 
-// Cria na base de dados e devolve o id novo (o _id do Mongo).
-// Creates in the database and returns the new id (Mongo's _id).
+// Cria na base de dados e devolve o id novo.
+// Creates in the database and returns the new id.
 export async function create(draft) {
   const res = await fetch(BASE, {
     method: 'POST',
@@ -46,5 +50,5 @@ export async function create(draft) {
   })
   if (!res.ok) throw new Error((await res.json()).error || 'Erro ao criar')
   const created = await res.json()
-  return created._id
+  return created.id ?? created._id
 }

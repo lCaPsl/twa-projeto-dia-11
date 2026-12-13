@@ -96,26 +96,27 @@ client/src/
 └── entities/
     ├── moves/                      Pedro Silva: /move/
     ├── items/                      Diego Vilela: /item/
-    └── abilities/                  Elber António: /ability/
+    └── abilities/                  Elber António: /api/abilities (client)
 server/
 ├── .env.example                    PORT e MONGODB_URI
 ├── data/pokemon.json · items.json · moves.json  amostras do seed (≥ 10 cada)
 └── src/
     ├── server.js                   listen + mongoose.connect
-    ├── app.js                      /api/pokemon · /api/items · /api/moves
+    ├── app.js                      /api/pokemon · /api/items · /api/moves · /api/abilities
     ├── config.js                   PORT, MONGODB_URI
     ├── errors.js · validate.js
     └── entities/
         ├── pokemon/                model.js, schema.js, router.js, map.js
         ├── items/                  model.js, router.js, seed.js, move-ref.js (Diego)
-        └── moves/                  model.js, schema.js, map.js, router.js, seed.js (Pedro)
+        ├── moves/                  model.js, schema.js, map.js, router.js, seed.js (Pedro)
+        └── abilities/              model.js, schema.js, map.js, router.js, seed.js (Elber)
 ```
 
-**Pokémon** vive em `client/src/features/pokemon/` e `server/src/entities/pokemon/`. As rotas `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit` e `/pokemon/:id` estão no `router.js`. O cliente chama `/api/pokemon`. Items, Moves e Abilities continuam em `client/src/entities/`; Items e Moves usam `/api/items` e `/api/moves`, enquanto Abilities mantém o endpoint original. · **Pokémon** lives in `client/src/features/pokemon/` and `server/src/entities/pokemon/`. The `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit`, and `/pokemon/:id` routes are in `router.js`. The client calls `/api/pokemon`. Items, Moves, and Abilities stay under `client/src/entities/`; Items and Moves use `/api/items` and `/api/moves`, while Abilities keeps its original endpoint.
+**Pokémon** vive em `client/src/features/pokemon/` e `server/src/entities/pokemon/`. As rotas `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit` e `/pokemon/:id` estão no `router.js`. O cliente chama `/api/pokemon`. Items, Moves e Abilities continuam em `client/src/entities/` e têm os respetivos endpoints sob `/api/` (`/api/items`, `/api/moves`, `/api/abilities`), tendo a pasta `api/` antiga sido removida e a lógica de Abilities migrada para `server/src/entities/abilities/`. · **Pokémon** lives in `client/src/features/pokemon/` and `server/src/entities/pokemon/`. The `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit`, and `/pokemon/:id` routes are in `router.js`. The client calls `/api/pokemon`. Items, Moves, and Abilities stay under `client/src/entities/` and use `/api/items`, `/api/moves`, and `/api/abilities`, with the legacy `api/` folder removed and Abilities migrated into `server/src/entities/abilities/`.
 
 **Porquê esta forma · Why this shape**
 
-O ecrã Pokémon chama-se `*Page.vue` e a criação `PokemonCreatePage.vue`. O nome da rota continua `pokemon-new`. A entrada pública é `pokemon.api.js`. Items, Moves e Abilities não foram movidos de pasta. Os endpoints `/move/` e `/ability/` ficam nos ficheiros originais; os Items passaram para `/api/items`. O Pokémon importa `useLoad.js` tal como está. O cliente é JavaScript. O logger de desenvolvimento continua em `client/src/entities/Pokemon/api/development/log.js` e é reexportado por `app/development/index.js`. · Pokémon screens are `*Page.vue` and the create screen is `PokemonCreatePage.vue`. The route name stays `pokemon-new`. The public module is `pokemon.api.js`. Items, Moves, and Abilities were not moved to another folder. The `/move/` and `/ability/` endpoints stay in the original files; Items moved to `/api/items`. Pokémon imports `useLoad.js` as it is. The client is JavaScript. The dev logger still lives at `client/src/entities/Pokemon/api/development/log.js` and is re-exported from `app/development/index.js`.
+O ecrã Pokémon chama-se `*Page.vue` e a criação `PokemonCreatePage.vue`. O nome da rota continua `pokemon-new`. A entrada pública é `pokemon.api.js`. Items, Moves e Abilities não foram movidos de pasta no cliente; no servidor, Abilities foi integrada em `server/src/entities/abilities/` e ligada em `server/src/app.js` e `server/src/seed.js` (100 abilities a partir da PokéAPI). O Pokémon importa `useLoad.js` tal como está. O cliente é JavaScript. O logger de desenvolvimento continua em `client/src/entities/Pokemon/api/development/log.js` e é reexportado por `app/development/index.js`. · Pokémon screens are `*Page.vue` and the create screen is `PokemonCreatePage.vue`. The route name stays `pokemon-new`. The public module is `pokemon.api.js`. Items, Moves, and Abilities were not moved to another folder on the client; on the server, Abilities lives under `server/src/entities/abilities/` and is wired into `server/src/app.js` and `server/src/seed.js` (100 abilities seeded from PokéAPI). Pokémon imports `useLoad.js` as it is. The client is JavaScript. The dev logger still lives at `client/src/entities/Pokemon/api/development/log.js` and is re-exported from `app/development/index.js`.
 
 ## Calendário · Calendar
 
@@ -176,6 +177,18 @@ Erros: **400** `{ "errors": { "campo": "mensagem" } }` quando a validação falh
 | `move` | ObjectId → `Move` | opcional; o move que uma TM/HM ensina |
 | `createdAt`, `updatedAt` | Date | `timestamps` do Mongoose |
 
+## Endpoints (Abilities)
+
+| Método | Caminho | O quê |
+|---|---|---|
+| GET | `/api/abilities?page=&q=&limit=` | Lista paginada `{ count, results }` (com `id`, `name` e campos mapeados). |
+| GET | `/api/abilities/:id` | Detalhe de uma ability (`id`, `name`, `generation`, `isMainSeries`, `effect`, `shortEffect`, `pokemons`). |
+| POST | `/api/abilities` | Cria uma ability; 201. |
+| PUT | `/api/abilities/:id` | Atualiza uma ability; 200. |
+| DELETE | `/api/abilities/:id` | Remove uma ability; 204. |
+
+O cliente chama `/api/abilities` através de `client/src/entities/abilities/api.js` e o `npm run seed` em `server/` popula 100 abilities a partir da PokéAPI.
+
 ## O que corrigimos do M1
 
 - O formulário já não guarda em memória: o POST vai para a API do grupo e sobrevive ao F5.
@@ -183,7 +196,7 @@ Erros: **400** `{ "errors": { "campo": "mensagem" } }` quando a validação falh
 - Há ecrã de edição em `/pokemon/:id/edit` e apagar no detalhe, com confirmação.
 - Os erros 400 da API aparecem ao lado do campo no mesmo `PokemonForm.vue`.
 - O Vite envia `/api` para `http://localhost:3000`.
-- Abilities no cliente não foram reescritos.
+- Abilities no cliente foi atualizado para o novo formato da API (`count`, `results`, `id`, `pokemons`) e a pasta `api/` antiga foi removida.
 - **Items (Diego):** o formulário já não guarda numa lista local em memória (`localStore.js` foi apagado): o POST vai para `/api/items` e o item continua lá depois do F5 e de reiniciar o servidor.
 - **Items:** há ecrã de edição em `/items/:id/edit`, que reutiliza o `ItemForm.vue`, e apagar no detalhe, com confirmação. Os erros 400 aparecem ao lado do campo e um 404 mostra "Item não encontrado" com Retry.
 - **Items:** o `getJSON` aceita `method` e `body` e os seus erros trazem `status` e `errors`; `getJSON(url)` continua a funcionar igual para Moves e Abilities.
@@ -196,7 +209,7 @@ Erros: **400** `{ "errors": { "campo": "mensagem" } }` quando a validação falh
 | Tiago Leite | Pokémon | `client/src/features/pokemon/` + `server/src/entities/pokemon/` |
 | Pedro Silva | Moves | `client/src/entities/moves/` + `server/src/entities/moves/` + `server/data/moves.json` |
 | Diego Vilela | Items | `client/src/entities/items/` + `server/src/entities/items/` + `server/data/items.json` + `client/src/useLoad.js` |
-| Elber António | Abilities | `client/src/entities/abilities/` |
+| Elber António | Abilities | `client/src/entities/abilities/` + `server/src/entities/abilities/` |
 
 Notas sobre Items · Notes on Items:
 - A lista da PokéAPI só devolve `name` e `url`; o `api.js` extrai o id do `url` e o detalhe vai a `/item/{id}`.
@@ -204,8 +217,8 @@ Notas sobre Items · Notes on Items:
 - O seed (`server/data/items.json`) tem 16 itens escritos à mão a partir da PokéAPI (12 bolas e 4 TMs); as TMs apontam para um move pelo nome.
 
 Notas sobre Abilities · Notes on Abilities:
-- A lista da PokéAPI (`/ability/?limit=20&offset=N`) só devolve `name` e `url`; o `api.js` extrai o id do `url` e o detalhe vai a `/ability/{id}`. A página fica no URL (`?page=`), por isso back, reload e links partilháveis funcionam.
-- A API é só de leitura: o formulário (`/abilities/new`) guarda num array em memória dentro do `api.js` (`create()`) e as habilidades criadas aparecem à frente da lista, na página 1, marcadas como _(local)_ (perdem-se ao recarregar). No M2 as mesmas funções `list`, `get` e `create` passam a falar com a nossa API.
+- No M1 a lista da PokéAPI (`/ability/?limit=20&offset=N`) só devolvia `name` e `url`, com criação em memória no cliente.
+- No M2 a entidade passou a usar a API Express em `/api/abilities` (`server/src/entities/abilities/`) e o `npm run seed` popula 100 abilities a partir da PokéAPI, com `client/src/entities/abilities/api.js` adaptado a `{ count, results, id, pokemons }`.
 
 ## Declaração de IA · AI declaration
 
@@ -236,7 +249,8 @@ Notas sobre Abilities · Notes on Abilities:
 - **O quê · What:** Claude (Anthropic) gerou a entidade Abilities (`api.js`, `AbilitiesList.vue`, `AbilityDetail.vue`, `AbilityForm.vue`, `AbilityNew.vue`) e acrescentou as rotas ao `router.js`, o link à `App.vue` e o link da entidade à `Home.vue`.
 - **Onde · Where:** `client/src/entities/abilities/*`, `client/src/router.js`, `client/src/App.vue`, `client/src/Home.vue` e a secção Abilities deste README.
 - **Como foi verificado · How it was checked:** `npm run build` sem erros e `api.js` testada com respostas simuladas da PokéAPI (lista, página 2, detalhe, item local). Teste manual no browser: lista, página 2, detalhe, reload do detalhe e `/abilities/new` → guardar → back (o item novo aparece primeiro, marcado como local), consola sem erros.
+
 **Abilities (Elber António), M2:**
-- **O quê · What:** Claude (Anthropic) ajudou a criar a API do M2 para a entidade Abilities (model Mongoose, rotas CRUD em Express, script de seed a partir da PokéAPI), a configurar a ligação ao MongoDB Atlas, a adaptar o `api.js` e o `AbilityNew.vue` para usarem a nossa API (com `async/await` e tratamento de erros) e a escrever o `api/README.md` e o `api/.env.example`. Também ajudou com os comandos de Git (branch, commit, push e pull request).
-- **Onde · Where:** `api/src/models/ability.js`, `api/src/routes/ability.js`, `api/src/seed-abilities.js`, `api/src/app.js`, `api/README.md`, `api/.env.example`, `client/src/entities/abilities/api.js`, `client/src/entities/abilities/AbilityNew.vue` e esta secção do README.
-- **Como foi verificado · How it was checked:** seed executado no MongoDB Atlas (100 habilidades gravadas), endpoints testados no browser e com `curl` (lista, paginação, pesquisa por nome, criar e apagar), e teste manual no frontend (lista, página 2, detalhe, criar uma habilidade nova e confirmar que persiste após recarregar).
+- **O quê · What:** A assistência de IA (Claude / Gemini) ajudou a estruturar a entidade Abilities no servidor (`server/src/entities/abilities/` com `model.js`, `schema.js`, `map.js`, `router.js` e `seed.js` a partir da PokéAPI), a ligá-la em `server/src/app.js` e `server/src/seed.js`, a adaptar `client/src/entities/abilities/api.js` ao novo formato da resposta (`count`, `results`, `id`, `pokemons`), a remover a pasta `api/` antiga e a atualizar a documentação e os comandos de Git.
+- **Onde · Where:** `server/src/entities/abilities/*`, `server/src/app.js`, `server/src/seed.js`, `client/src/entities/abilities/api.js`, remoção de `api/` e este `README.md`.
+- **Como foi verificado · How it was checked:** Execução de `npm run seed` em `server/` (100 abilities populadas), verificação da remoção da pasta `api/` no Git e atualização do cliente e da documentação.
