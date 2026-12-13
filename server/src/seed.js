@@ -4,6 +4,7 @@ import { config } from './config.js'
 import { Pokemon } from './entities/pokemon/model.js'
 import { seedMoves } from './entities/moves/seed.js'
 import { seedItems } from './entities/items/seed.js'
+import { seedAbilities } from './entities/abilities/seed.js'
 
 const dataUrl = new URL('../data/pokemon.json', import.meta.url)
 
@@ -45,4 +46,5 @@ console.log(`seed: ${upserted} Pokémon (run again to refresh the same names)`)
 console.log(`seed: ${await seedMoves()} Moves (run again to refresh the same names)`)
 
 console.log(`seed: ${await seedItems()} Items (run again to refresh the same names)`)
+console.log(`seed: ${await seedAbilities()} Abilities (run again to refresh the same names)`)
 await mongoose.disconnect()
