@@ -220,10 +220,17 @@ Notas sobre Abilities · Notes on Abilities:
 - **Como foi verificado · How it was checked:** `vite build` sem erros; `cd server && npm test` (28) e `npm run test:pokemon-api` (34) continuam a passar. O Claude testou o router real de Items com uma base de dados simulada (52 verificações HTTP: 200, 201, 204, 400 e 404 em JSON, id mal formado, seed duas vezes sem duplicar, populate) e o cliente no browser com o Vite (22 verificações: lista, pesquisa, filtro, detalhe, criar, editar, apagar, erros do servidor ao lado do campo, servidor em baixo). Com o MongoDB local: `npm run seed` duas vezes (16 Items, sem duplicar), `curl` a `GET /api/items` (200), `GET /api/items/abc` (404 em JSON) e a um `POST` inválido (400 com `errors`). No browser: o `tm24` mostra o move Thunderbolt, criar um item e carregar F5 mantém-no, e editar para um nome repetido mostra o erro ao lado do campo.
 
 **Moves (Pedro Silva):**
+
+**M1**
 - **Moves e integração com `main`**
 - **O quê · What:** O assistente de IA do Copilot no VS Code ajudou a atualizar a branch `moves` com as alterações da `main` e a resolver o merge, preservando a navegação e as rotas de Moves e Abilities. Também ajudou a implementar etiquetas coloridas para os tipos dos moves e uma pesquisa em tempo real por nome parcial.
 - **Onde · Where:** `client/src/App.vue`, `client/src/router.js` e `client/src/entities/moves/` (etiquetas de tipo e pesquisa em tempo real).
 - **Como foi verificado · How it was checked:** O utilizador resolveu os conflitos e concluiu o merge. `npm.cmd run build` foi executado na pasta `client` e terminou sem erros.
+
+**M2**
+- **O quê · What:** O Copilot ajudou-me a substituir, na entidade Moves, a utilização da PokéAPI por uma API própria. Também me ajudou a compreender a estrutura da API anterior, adaptar o frontend à API local e configurar as ligações entre o frontend, o Express e o MongoDB, incluindo ajustes de sintaxe e integração.
+- **Onde · Where:** `client/src/entities/moves/*`, `server/src/entities/moves/*`, `server/data/moves.json`, `server/src/app.js`, `server/src/seed.js` e os testes relacionados em `server/test/`.
+- **Como foi verificado · How it was checked:** `cd server && npm test` (35 testes), `cd client && npm run test:pokemon-api` (34 testes) e `npm run build`. Também testei a API com o MongoDB local: seed, listagem, pesquisa, detalhe, criação, atualização, remoção e a relação Item → Move com `populate`.
 
 **Abilities (Elber António):**
 - **O quê · What:** Claude (Anthropic) gerou a entidade Abilities (`api.js`, `AbilitiesList.vue`, `AbilityDetail.vue`, `AbilityForm.vue`, `AbilityNew.vue`) e acrescentou as rotas ao `router.js`, o link à `App.vue` e o link da entidade à `Home.vue`.
