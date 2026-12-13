@@ -17,6 +17,14 @@ export const moveWriteSchema = z.object({
   pp: z.number().int().min(0).nullable().default(null),
   priority: z.number().int().min(-8).max(8).default(0),
   effect: z.string().trim().max(5000).default(''),
+  pokemons: z.array(z.string().regex(DOCUMENT_ID_PATTERN))
+    .refine((ids) => new Set(ids).size === ids.length, 'Pokémon ids must be unique')
+    .default([]),
+})
+
+const movePokemonSchema = z.strictObject({
+  id: z.string().regex(DOCUMENT_ID_PATTERN),
+  name: z.string(),
 })
 
 const moveDocumentSchema = z.strictObject({
@@ -29,6 +37,7 @@ const moveDocumentSchema = z.strictObject({
   pp: z.number().int().min(0).nullable(),
   priority: z.number().int().min(-8).max(8),
   effect: z.string(),
+  pokemons: z.array(movePokemonSchema),
 })
 
 const moveListSchema = z.strictObject({
@@ -38,11 +47,13 @@ const moveListSchema = z.strictObject({
   results: z.array(z.strictObject({
     id: z.string().regex(DOCUMENT_ID_PATTERN),
     name: z.string().regex(NAME_PATTERN),
+    pokemons: z.array(movePokemonSchema),
   })),
 })
 
 export const listQuerySchema = z.object({
   q: z.string().trim().optional(),
+  pokemon: z.string().regex(DOCUMENT_ID_PATTERN, 'Use a Pokémon document id').optional(),
   page: z.coerce.number().int().min(1).max(MAX_PAGE).default(1),
   limit: z.coerce.number().int().min(1).max(MAX_LIMIT).default(LIST_PAGE_SIZE),
 })

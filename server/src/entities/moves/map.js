@@ -12,6 +12,7 @@ import { DOCUMENT_ID_PATTERN, parseMoveDocument, parseMoveList } from './schema.
  * @property {number | null} [pp]
  * @property {number} [priority]
  * @property {string} [effect]
+ * @property {Array<{ _id?: string | { toString(): string }, id?: string, name: string }>} [pokemons]
  * @property {number} [moveNumber]
  * @property {() => MoveRow} [toObject]
  */
@@ -45,10 +46,20 @@ export function moveSearchFilter(query) {
   return { $or: alternatives }
 }
 
+/** @param {{ _id?: string | { toString(): string }, id?: string, name: string }} pokemon */
+function toPokemonItem(pokemon) {
+  const id = pokemon._id ?? pokemon.id
+  return { id: String(id), name: pokemon.name }
+}
+
 /** @param {MoveRow} doc */
 function toListItem(doc) {
   const row = doc.toObject ? doc.toObject() : doc
-  return { id: String(row._id), name: row.name }
+  return {
+    id: String(row._id),
+    name: row.name,
+    pokemons: (row.pokemons ?? []).map(toPokemonItem),
+  }
 }
 
 /**
@@ -76,5 +87,6 @@ export function toMove(doc) {
     pp: row.pp ?? null,
     priority: row.priority ?? 0,
     effect: row.effect ?? '',
+    pokemons: (row.pokemons ?? []).map(toPokemonItem),
   })
 }

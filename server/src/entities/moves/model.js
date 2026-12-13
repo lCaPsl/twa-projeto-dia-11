@@ -24,6 +24,7 @@ const moveSchema = new mongoose.Schema(
     pp: { type: Number, min: 0, default: null },
     priority: { type: Number, min: -8, max: 8, default: 0 },
     effect: { type: String, trim: true, maxlength: 5000, default: '' },
+    pokemons: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Pokemon' }],
   },
   {
     timestamps: true,
