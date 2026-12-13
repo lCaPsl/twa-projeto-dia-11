@@ -145,13 +145,13 @@ O formulário envia `type` (uma string), `height` em metros e `weight` em quilog
 
 | Método | Caminho | O quê |
 |---|---|---|
-| GET | `/api/moves?page=&q=&limit=` | Lista paginada `{ count, page, pages, results }`; `q` pesquisa por nome, id MongoDB ou número original do move. |
+| GET | `/api/moves?page=&q=&limit=&pokemon=` | Lista paginada `{ count, page, pages, results }`; `q` pesquisa por nome, id MongoDB ou número original do move; `pokemon` filtra pelos moves associados ao ID MongoDB do Pokémon. Cada move inclui `pokemons: [{ id, name }]`. |
 | GET | `/api/moves/:id` | Um move, pelo `_id` MongoDB, nome ou número original. |
 | POST | `/api/moves` | Cria um move; 201 + `Location`. |
 | PUT | `/api/moves/:id` | Substitui os dados do move; 200. |
 | DELETE | `/api/moves/:id` | Remove; 204. |
 
-O cliente usa `/api/moves`; os dados persistem na coleção `moves`. O seed contém 10 exemplos, incluindo os quatro moves referenciados pelos Items. A listagem mantém paginação de 15 por página e a pesquisa devolve resultados até 1000.
+O cliente usa `/api/moves`; os dados persistem na coleção `moves`. O seed contém 10 exemplos, incluindo os quatro moves referenciados pelos Items. A listagem mantém paginação de 15 por página e a pesquisa devolve resultados até 1000. A relação Move → Pokémon guarda referências em `Move.pokemons`; usa `GET /api/moves?pokemon=<id>` para obter os moves associados a um Pokémon.
 
 ## Endpoints (Items)
 
