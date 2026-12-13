@@ -1,0 +1,116 @@
+:root {
+  --ink: #1c1915;
+  --muted: #5c564c;
+  --line: #e4ddd2;
+  --paper: #f7f4ee;
+  --card: #fffdf9;
+  --accent: #0f6e6e;
+  --accent-soft: #e5f3f2;
+  --met: #1f7a4d;
+  --met-bg: #e7f6ee;
+  --partial: #8a5a12;
+  --partial-bg: #fbf3e4;
+  --gap: #8f2d2d;
+  --gap-bg: #fdecec;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.55 "Segoe UI", system-ui, sans-serif;
+}
+a { color: var(--accent); }
+header {
+  padding: 1.25rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+.wrap { max-width: 1080px; margin: 0 auto; }
+main { padding: 1.5rem 1.5rem 4rem; }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 0.2rem 0 0.5rem; letter-spacing: -0.02em; }
+h2 { font-size: 1.2rem; margin: 2rem 0 0.5rem; }
+h3 { font-size: 1rem; margin: 0 0 0.35rem; }
+.kicker { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 650; margin: 0; }
+.lead { max-width: 72ch; color: var(--muted); margin: 0; }
+nav.site { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.9rem; }
+nav.site a {
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: var(--paper);
+}
+nav.site a[aria-current="page"],
+nav.site a:hover { border-color: var(--accent); color: var(--accent); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 1.25rem; }
+.stat, .band, table, .flow { background: var(--card); border: 1px solid var(--line); }
+.stat { padding: 0.9rem 1rem; }
+.stat b { display: block; font-size: 1.3rem; }
+.stat span { color: var(--muted); font-size: 0.85rem; }
+.flow { padding: 1rem 0.75rem 0.25rem; overflow-x: auto; }
+.flow svg { width: 100%; min-width: 720px; height: auto; display: block; }
+.node { fill: var(--card); stroke: var(--ink); stroke-width: 1.4; }
+.node.accent { fill: var(--accent-soft); stroke: var(--accent); }
+.flow text { font-family: "Segoe UI", system-ui, sans-serif; fill: var(--ink); }
+.edge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-dasharray: 6 5;
+  animation: march 1.4s linear infinite;
+}
+@keyframes march { to { stroke-dashoffset: -22; } }
+.layers { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 1rem; align-items: start; }
+.stack { display: grid; gap: 0.45rem; }
+.band { padding: 0.75rem 0.9rem; }
+.band strong { color: var(--accent); }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--line); }
+th { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); font-weight: 650; }
+caption { caption-side: bottom; text-align: left; color: var(--muted); font-size: 0.85rem; padding-top: 0.4rem; }
+code, pre { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; }
+code { font-size: 0.84em; }
+pre {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+.filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0.8rem; }
+.filters button {
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 0.3rem 0.7rem;
+  font: inherit;
+  cursor: pointer;
+}
+.filters button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+.pill {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 650;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.pill.met { color: var(--met); background: var(--met-bg); }
+.pill.partial { color: var(--partial); background: var(--partial-bg); }
+.pill.gap { color: var(--gap); background: var(--gap-bg); }
+tr.hide { display: none; }
+.note { color: var(--muted); font-size: 0.92rem; max-width: 78ch; }
+ul.clean { margin: 0.4rem 0 0; padding-left: 1.15rem; }
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 2.5rem; }
+@media (max-width: 800px) {
+  .stats, .layers { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge { animation: none; }
+  html { scroll-behavior: auto; }
+}

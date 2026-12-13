@@ -1,6 +1,8 @@
 // getJSON — o fetch das Fichas 01–04: res.ok + JSON, lança em caso de erro.
 // The fetch from Fichas 01–04. Every entity uses this function.
 // Optional: AbortSignal + timeout (default 10s). Backward-compatible with getJSON(url).
+// M2 (Diego): também aceita method e body (POST/PUT/DELETE com JSON); os erros da API trazem .status e .errors;
+// 204 devolve null. · M2: also takes method and body; API errors carry .status and .errors; 204 gives null.
 
 const DEFAULT_TIMEOUT_MS = 10_000
 const HTTP_PREFIX = '[HTTP]'
@@ -22,7 +24,7 @@ function shortUrl(url) {
   }
 }
 
-export async function getJSON(url, { signal, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+export async function getJSON(url, { signal, timeoutMs = DEFAULT_TIMEOUT_MS, method = 'GET', body } = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(new Error('Request timeout')), timeoutMs)
 
@@ -35,8 +37,26 @@ export async function getJSON(url, { signal, timeoutMs = DEFAULT_TIMEOUT_MS } = 
   if (httpDebug()) console.log(HTTP_PREFIX, '→', shortUrl(url))
 
   try {
-    const res = await fetch(url, { signal: controller.signal })
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const init = { method, signal: controller.signal }
+    if (body !== undefined) {
+      init.headers = { 'Content-Type': 'application/json' }
+      init.body = JSON.stringify(body)
+    }
+    const res = await fetch(url, init)
+    if (!res.ok) {
+      // a nossa API responde { error } (404) ou { errors: { campo: mensagem } } (400)
+      let payload = null
+      try {
+        payload = await res.json()
+      } catch {
+        /* sem corpo JSON (ex.: API pública) */
+      }
+      const failure = new Error(payload?.error ?? `HTTP ${res.status}`)
+      failure.status = res.status
+      failure.errors = payload?.errors
+      throw failure
+    }
+    if (res.status === 204) return null
     let data
     try {
       data = await res.json()

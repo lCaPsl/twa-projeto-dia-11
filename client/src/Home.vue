@@ -17,6 +17,7 @@ const members = [
     <a href="https://pokeapi.co/" target="_blank" rel="noopener">PokéAPI</a>
     (<code>https://pokeapi.co/api/v2/</code>)
   </p>
+  <p>API do grupo · Group API (M2, Pokémon): <code>/api/pokemon</code></p>
 
   <h2>Grupo · Group</h2>
   <table>

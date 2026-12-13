@@ -1,0 +1,446 @@
+[
+  {
+    "name": "bulbasaur",
+    "pokeNumber": 1,
+    "types": [
+      "grass",
+      "poison"
+    ],
+    "height": 7,
+    "weight": 69,
+    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png",
+    "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/1.png",
+    "stats": [
+      {
+        "key": "hp",
+        "label": "HP",
+        "value": 45
+      },
+      {
+        "key": "attack",
+        "label": "Attack",
+        "value": 49
+      },
+      {
+        "key": "defense",
+        "label": "Defense",
+        "value": 49
+      },
+      {
+        "key": "special-attack",
+        "label": "Sp. Atk",
+        "value": 65
+      },
+      {
+        "key": "special-defense",
+        "label": "Sp. Def",
+        "value": 65
+      },
+      {
+        "key": "speed",
+        "label": "Speed",
+        "value": 45
+      }
+    ],
+    "statsTotal": 318
+  },
+  {
+    "name": "ivysaur",
+    "pokeNumber": 2,
+    "types": [
+      "grass",
+      "poison"
+    ],
+    "height": 10,
+    "weight": 130,
+    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/2.png",
+    "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/2.png",
+    "stats": [
+      {
+        "key": "hp",
+        "label": "HP",
+        "value": 60
+      },
+      {
+        "key": "attack",
+        "label": "Attack",
+        "value": 62
+      },
+      {
+        "key": "defense",
+        "label": "Defense",
+        "value": 63
+      },
+      {
+        "key": "special-attack",
+        "label": "Sp. Atk",
+        "value": 80
+      },
+      {
+        "key": "special-defense",
+        "label": "Sp. Def",
+        "value": 80
+      },
+      {
+        "key": "speed",
+        "label": "Speed",
+        "value": 60
+      }
+    ],
+    "statsTotal": 405
+  },
+  {
+    "name": "venusaur",
+    "pokeNumber": 3,
+    "types": [
+      "grass",
+      "poison"
+    ],
+    "height": 20,
+    "weight": 1000,
+    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/3.png",
+    "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/3.png",
+    "stats": [
+      {
+        "key": "hp",
+        "label": "HP",
+        "value": 80
+      },
+      {
+        "key": "attack",
+        "label": "Attack",
+        "value": 82
+      },
+      {
+        "key": "defense",
+        "label": "Defense",
+        "value": 83
+      },
+      {
+        "key": "special-attack",
+        "label": "Sp. Atk",
+        "value": 100
+      },
+      {
+        "key": "special-defense",
+        "label": "Sp. Def",
+        "value": 100
+      },
+      {
+        "key": "speed",
+        "label": "Speed",
+        "value": 80
+      }
+    ],
+    "statsTotal": 525
+  },
+  {
+    "name": "charmander",
+    "pokeNumber": 4,
+    "types": [
+      "fire"
+    ],
+    "height": 6,
+    "weight": 85,
+    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/4.png",
+    "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/4.png",
+    "stats": [
+      {
+        "key": "hp",
+        "label": "HP",
+        "value": 39
+      },
+      {
+        "key": "attack",
+        "label": "Attack",
+        "value": 52
+      },
+      {
+        "key": "defense",
+        "label": "Defense",
+        "value": 43
+      },
+      {
+        "key": "special-attack",
+        "label": "Sp. Atk",
+        "value": 60
+      },
+      {
+        "key": "special-defense",
+        "label": "Sp. Def",
+        "value": 50
+      },
+      {
+        "key": "speed",
+        "label": "Speed",
+        "value": 65
+      }
+    ],
+    "statsTotal": 309
+  },
+  {
+    "name": "charmeleon",
+    "pokeNumber": 5,
+    "types": [
+      "fire"
+    ],
+    "height": 11,
+    "weight": 190,
+    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/5.png",
+    "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/5.png",
+    "stats": [
+      {
+        "key": "hp",
+        "label": "HP",
+        "value": 58
+      },
+      {
+        "key": "attack",
+        "label": "Attack",
+        "value": 64
+      },
+      {
+        "key": "defense",
+        "label": "Defense",
+        "value": 58
+      },
+      {
+        "key": "special-attack",
+        "label": "Sp. Atk",
+        "value": 80
+      },
+      {
+        "key": "special-defense",
+        "label": "Sp. Def",
+        "value": 65
+      },
+      {
+        "key": "speed",
+        "label": "Speed",
+        "value": 80
+      }
+    ],
+    "statsTotal": 405
+  },
+  {
+    "name": "charizard",
+    "pokeNumber": 6,
+    "types": [
+      "fire",
+      "flying"
+    ],
+    "height": 17,
+    "weight": 905,
+    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/6.png",
+    "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/6.png",
+    "stats": [
+      {
+        "key": "hp",
+        "label": "HP",
+        "value": 78
+      },
+      {
+        "key": "attack",
+        "label": "Attack",
+        "value": 84
+      },
+      {
+        "key": "defense",
+        "label": "Defense",
+        "value": 78
+      },
+      {
+        "key": "special-attack",
+        "label": "Sp. Atk",
+        "value": 109
+      },
+      {
+        "key": "special-defense",
+        "label": "Sp. Def",
+        "value": 85
+      },
+      {
+        "key": "speed",
+        "label": "Speed",
+        "value": 100
+      }
+    ],
+    "statsTotal": 534
+  },
+  {
+    "name": "squirtle",
+    "pokeNumber": 7,
+    "types": [
+      "water"
+    ],
+    "height": 5,
+    "weight": 90,
+    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/7.png",
+    "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/7.png",
+    "stats": [
+      {
+        "key": "hp",
+        "label": "HP",
+        "value": 44
+      },
+      {
+        "key": "attack",
+        "label": "Attack",
+        "value": 48
+      },
+      {
+        "key": "defense",
+        "label": "Defense",
+        "value": 65
+      },
+      {
+        "key": "special-attack",
+        "label": "Sp. Atk",
+        "value": 50
+      },
+      {
+        "key": "special-defense",
+        "label": "Sp. Def",
+        "value": 64
+      },
+      {
+        "key": "speed",
+        "label": "Speed",
+        "value": 43
+      }
+    ],
+    "statsTotal": 314
+  },
+  {
+    "name": "wartortle",
+    "pokeNumber": 8,
+    "types": [
+      "water"
+    ],
+    "height": 10,
+    "weight": 225,
+    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/8.png",
+    "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/8.png",
+    "stats": [
+      {
+        "key": "hp",
+        "label": "HP",
+        "value": 59
+      },
+      {
+        "key": "attack",
+        "label": "Attack",
+        "value": 63
+      },
+      {
+        "key": "defense",
+        "label": "Defense",
+        "value": 80
+      },
+      {
+        "key": "special-attack",
+        "label": "Sp. Atk",
+        "value": 65
+      },
+      {
+        "key": "special-defense",
+        "label": "Sp. Def",
+        "value": 80
+      },
+      {
+        "key": "speed",
+        "label": "Speed",
+        "value": 58
+      }
+    ],
+    "statsTotal": 405
+  },
+  {
+    "name": "blastoise",
+    "pokeNumber": 9,
+    "types": [
+      "water"
+    ],
+    "height": 16,
+    "weight": 855,
+    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/9.png",
+    "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/9.png",
+    "stats": [
+      {
+        "key": "hp",
+        "label": "HP",
+        "value": 79
+      },
+      {
+        "key": "attack",
+        "label": "Attack",
+        "value": 83
+      },
+      {
+        "key": "defense",
+        "label": "Defense",
+        "value": 100
+      },
+      {
+        "key": "special-attack",
+        "label": "Sp. Atk",
+        "value": 85
+      },
+      {
+        "key": "special-defense",
+        "label": "Sp. Def",
+        "value": 105
+      },
+      {
+        "key": "speed",
+        "label": "Speed",
+        "value": 78
+      }
+    ],
+    "statsTotal": 530
+  },
+  {
+    "name": "pikachu",
+    "pokeNumber": 25,
+    "types": [
+      "electric"
+    ],
+    "height": 4,
+    "weight": 60,
+    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
+    "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/25.png",
+    "stats": [
+      {
+        "key": "hp",
+        "label": "HP",
+        "value": 35
+      },
+      {
+        "key": "attack",
+        "label": "Attack",
+        "value": 55
+      },
+      {
+        "key": "defense",
+        "label": "Defense",
+        "value": 40
+      },
+      {
+        "key": "special-attack",
+        "label": "Sp. Atk",
+        "value": 50
+      },
+      {
+        "key": "special-defense",
+        "label": "Sp. Def",
+        "value": 50
+      },
+      {
+        "key": "speed",
+        "label": "Speed",
+        "value": 90
+      }
+    ],
+    "statsTotal": 320
+  }
+]

@@ -1,8 +1,13 @@
 <script setup>
-import { reactive, computed } from 'vue'
+import { reactive, computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import MoveTypeBadge from './MoveTypeBadge.vue'
+import { listPokemons } from '../api/api.js'
 
 const emit = defineEmits(['save'])
+const pokemons = ref([])
+const pokemonStatus = ref('loading')
+const pokemonLoadError = ref('')
+let pokemonController
 
 const draft = reactive({
   name: '',
@@ -12,6 +17,7 @@ const draft = reactive({
   accuracy: null,
   pp: null,
   effect: '',
+  pokemons: [],
 })
 
 const errors = computed(() => {
@@ -29,9 +35,28 @@ const errors = computed(() => {
 })
 const isValid = computed(() => Object.keys(errors.value).length === 0)
 
-function submit() {
-  if (isValid.value) emit('save', { ...draft })
+async function loadPokemons() {
+  pokemonController?.abort()
+  pokemonController = new AbortController()
+  pokemonStatus.value = 'loading'
+  pokemonLoadError.value = ''
+
+  try {
+    pokemons.value = await listPokemons(pokemonController.signal)
+    pokemonStatus.value = 'loaded'
+  } catch (error) {
+    if (error?.name === 'AbortError') return
+    pokemonLoadError.value = error instanceof Error ? error.message : String(error)
+    pokemonStatus.value = 'error'
+  }
 }
+
+function submit() {
+  if (isValid.value && pokemonStatus.value === 'loaded') emit('save', { ...draft, pokemons: [...draft.pokemons] })
+}
+
+onMounted(loadPokemons)
+onBeforeUnmount(() => pokemonController?.abort())
 </script>
 
 <template>
@@ -92,7 +117,24 @@ function submit() {
       <textarea v-model.trim="draft.effect" rows="3" />
     </label>
 
-    <button type="submit" :disabled="!isValid">Save move</button>
+    <fieldset>
+      <legend>Pokémon that can learn this move</legend>
+      <p v-if="pokemonStatus === 'loading'" role="status">Loading Pokémon…</p>
+      <div v-else-if="pokemonStatus === 'error'" role="alert">
+        <p>Could not load Pokémon: {{ pokemonLoadError }}</p>
+        <button type="button" @click="loadPokemons">Retry</button>
+      </div>
+      <p v-else-if="pokemons.length === 0">No Pokémon found.</p>
+      <div v-else class="pokemon-options">
+        <label v-for="pokemon in pokemons" :key="pokemon.id" class="pokemon-option">
+          <input v-model="draft.pokemons" type="checkbox" :value="pokemon.id" />
+          {{ pokemon.name }}
+        </label>
+      </div>
+      <small v-if="pokemonStatus === 'loaded'">{{ draft.pokemons.length }} selected</small>
+    </fieldset>
+
+    <button type="submit" :disabled="!isValid || pokemonStatus !== 'loaded'">Save move</button>
   </form>
 </template>
 
@@ -101,4 +143,8 @@ form { display: grid; gap: .75rem; max-width: 28rem; }
 label { display: grid; gap: .25rem; }
 input, select, textarea { font: inherit; }
 small { color: #b00020; }
+fieldset { display: grid; gap: .4rem; border: 1px solid #aaa; }
+.pokemon-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .25rem .75rem; max-height: 14rem; overflow: auto; }
+.pokemon-option { display: flex; align-items: center; gap: .4rem; }
+.pokemon-option input { margin: 0; }
 </style>

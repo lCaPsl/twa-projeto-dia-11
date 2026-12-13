@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useLoad } from '../../../useLoad.js'
-import { list, localMoves, PAGE_SIZE, searchByName } from '../api/api.js'
+import { list, PAGE_SIZE, searchByName } from '../api/api.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -40,10 +40,6 @@ const { status, error, data, reload } = useLoad(
   source,
 )
 const totalPages = computed(() => Math.max(1, Math.ceil((data.value?.count ?? 0) / PAGE_SIZE)))
-const displayedMoves = computed(() => {
-  if (!searchQuery.value) return page.value === 1 ? localMoves : []
-  return localMoves.filter((move) => move.name.toLowerCase().includes(searchQuery.value))
-})
 
 function goToPage(nextPage) {
   router.push({ name: 'moves-list', query: nextPage > 1 ? { page: String(nextPage) } : {} })
@@ -67,21 +63,14 @@ function goToPage(nextPage) {
   </p>
   <template v-else>
     <p v-if="searchQuery" class="status">
-      {{ displayedMoves.length + data.length }} move(s) found for “{{ searchQuery }}”.
-    </p>
-    <p v-else-if="page === 1 && localMoves.length" class="status">
-      Locally created moves are temporary and are lost when you reload the page.
+      {{ data.length }} move(s) found for “{{ searchQuery }}”.
     </p>
     <ul>
-      <li v-for="move in displayedMoves" :key="move.id">
-        <RouterLink :to="{ name: 'move-detail', params: { id: move.id } }">{{ move.name }}</RouterLink>
-        <em> · local</em>
-      </li>
       <li v-for="move in (searchQuery ? data : data.results)" :key="move.id">
         <RouterLink :to="{ name: 'move-detail', params: { id: move.id } }">{{ move.name }}</RouterLink>
       </li>
     </ul>
-    <p v-if="searchQuery && displayedMoves.length + data.length === 0" class="status">
+    <p v-if="searchQuery && data.length === 0" class="status">
       No moves found for “{{ searchQuery }}”.
     </p>
     <p v-if="!searchQuery" class="pager">

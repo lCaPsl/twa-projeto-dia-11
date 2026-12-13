@@ -5,14 +5,14 @@
   "type": "module",
   "scripts": {
     "predev": "node scripts/ensure-deps.mjs",
-    "dev": "vite",
+    "dev": "vite --configLoader runner",
     "premanage": "node scripts/ensure-deps.mjs",
-    "manage": "vite",
+    "manage": "vite --configLoader runner",
     "prebuild": "node scripts/ensure-deps.mjs",
-    "build": "vite build",
+    "build": "vite build --configLoader runner",
     "prepreview": "node scripts/ensure-deps.mjs",
-    "preview": "vite preview",
-    "test:pokemon-api": "node scripts/test-pokemon-api.mjs"
+    "preview": "vite preview --configLoader runner",
+    "test:pokemon-api": "node src/features/pokemon/tests/run.mjs"
   },
   "dependencies": {
     "vue": "^3.5.42",

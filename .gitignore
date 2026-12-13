@@ -5,12 +5,8 @@ dist/
 *.log
 
 .ai/
+.manage-runtime.json
+server/.data/
 
-# Local manage launchers (optional; use npm run manage in client/)
-manage.sh
-manage.cmd
-manage.ps1
-client/manage.sh
-client/manage.cmd
-client/manage.ps1
+# Manage launchers are tracked: they start Mongo-backed M2 (dev + production build).
 

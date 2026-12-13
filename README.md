@@ -1,9 +1,11 @@
-# TWA 2026/27 — projeto · project template
+# TWA 2026/27: projeto · project template
 
 **Tecnologias Web Avançadas** · Licenciatura em Engenharia Informática · ISLA Gaia · 2026/27 · David Vaz ([@davidmgvaz](https://github.com/davidmgvaz))
 
-**PT** — Repositório inicial do projeto de grupo. Cria o vosso a partir dele com **Use this template** (nome `twa-projeto-<dia|noite>-<nn>`, **privado**, com `davidmgvaz` como colaborador) e preencham a secção **Grupo** abaixo até **domingo 18/10**.
-**EN** — Starter repository for the group project. Create yours from it with **Use this template** (name it `twa-projeto-<dia|noite>-<nn>`, **private**, with `davidmgvaz` as collaborator) and fill in the **Group** section below by **Sunday 18/10**.
+**Relatório · Report:** [docs/index.html](docs/index.html). The README in full is [docs/readme.html](docs/readme.html). The PokéAPI report in full is [docs/integration.html](docs/integration.html).
+
+**PT**: Repositório inicial do projeto de grupo. Criem o vosso a partir dele com **Use this template** (nome `twa-projeto-<dia|noite>-<nn>`, **privado**, com `davidmgvaz` como colaborador) e preencham a secção **Grupo** abaixo até **domingo 18/10**.
+**EN**: Starter repository for the group project. Create yours from it with **Use this template** (name it `twa-projeto-<dia|noite>-<nn>`, **private**, with `davidmgvaz` as collaborator) and fill in the **Group** section below by **Sunday 18/10**.
 
 ## Grupo · Group
 
@@ -16,14 +18,14 @@
 |   Diego Vilela   | 22505041 | Items | `https://pokeapi.co/api/v2/item/` |
 |   Elber António   | 22507915 | Abilities | `https://pokeapi.co/api/v2/ability/` |
 
-**Uma entidade por membro**, de ponta a ponta: ecrãs Vue (M1), modelo e endpoints (M2), secção do relatório (M3) — e as perguntas da parte B do teste são sobre *a tua* entidade. · **One entity per member**, end to end: Vue screens (M1), model and endpoints (M2), report section (M3) — and your part B test questions are about *your* entity.
+**Uma entidade por membro**, de ponta a ponta: ecrãs Vue (M1), modelo e endpoints (M2), secção do relatório (M3). As perguntas da parte B do teste são sobre a entidade de cada membro. · **One entity per member**, end to end: Vue screens (M1), model and endpoints (M2), report section (M3). The part B test questions are about that member's entity.
 
 ## Tema · Theme
 
 | | |
 |---|---|
 | **Tema · Theme** | Pokédex & teams |
-| **API pública (M1) · Public API (M1)** | PokéApi |
+| **API pública (M1) · Public API (M1)** | PokéAPI |
 | **URL base da API · API base URL** | `https://pokeapi.co/api/v2/` |
 | **Entidades (uma por membro) · Entities (one per member)** | Pokémon · Moves · Items · Abilities |
 
@@ -41,65 +43,165 @@ Temas propostos (documentação · URL base) · Proposed themes (docs · base UR
 | Lançamentos espaciais · Space launches | Lançamento/Launch · Foguetão/Rocket · Agência/Agency · Missão/Mission · Plataforma/Pad | [Launch Library 2](https://ll.thespacedevs.com/docs/) · `https://ll.thespacedevs.com/2.3.0/` (15 pedidos/hora · 15 requests/hour) |
 | Desporto · Sports | Equipa/Team · Jogador/Player · Jogo/Match · Liga/League · Época/Season | [TheSportsDB](https://www.thesportsdb.com/free_sports_api) · `https://www.thesportsdb.com/api/v1/json/3/` (chave de teste `3` · test key `3`) |
 
-**PT** — Escolham um tema da lista publicada no Moodle (*Temas do projeto*) ou proponham o vosso. Um tema próprio é aceite se a API pública **permitir CORS** e **não exigir chave**: ao entregar o URL do repositório no Moodle, escrevam o nome do tema e o URL da API no texto online da entrega; o docente aprova ou recusa no comentário de feedback. Até à aprovação, não contem com o tema.
-**EN** — Pick a theme from the list published on Moodle (*Project themes*) or propose your own. An own theme is accepted if the public API **allows CORS** and **needs no key**: when submitting the repository URL on Moodle, write the theme name and the API URL in the submission's online text; the lecturer approves or refuses it in the feedback comment. Do not count on the theme until it is approved.
+**PT**: Escolham um tema da lista publicada no Moodle (*Temas do projeto*) ou proponham o vosso. Um tema próprio é aceite se a API pública **permitir CORS** e **não exigir chave**: ao entregar o URL do repositório no Moodle, escrevam o nome do tema e o URL da API no texto online da entrega; o docente aprova ou recusa no comentário de feedback. Até à aprovação, não contem com o tema.
+**EN**: Pick a theme from the list published on Moodle (*Project themes*) or propose your own. An own theme is accepted if the public API **allows CORS** and **needs no key**: when submitting the repository URL on Moodle, write the theme name and the API URL in the submission's online text; the lecturer approves or refuses it in the feedback comment. Do not count on the theme until it is approved.
 
 ## Como correr · How to run
 
-```sh
-cd client
-npm install
-npm run manage           # live Vite · http://localhost:5173
-npm run test:pokemon-api # mocked API unit tests
+MongoDB Community na porta 27017 (Aula 10). A consola arranca o serviço Windows, o contentor Docker `twa-mongodb`, o `mongod` no PATH, ou um Community Server portátil em `%LOCALAPPDATA%\twa-projeto-dia-11\mongodb`. Depois, a partir da raiz:
 
-# Optional local launchers (gitignored): manage.sh / manage.cmd / manage.ps1
+```sh
+.\manage.ps1                 # Windows: consola (menu à esquerda, descrição à direita)
+./manage.sh                  # Git Bash / macOS / Linux
+
+.\manage.ps1 --run stack.deploy_development   # Mongo + seed + Express :3000 + Vite :5173
+.\manage.ps1 --run stack.deploy_production    # Mongo + seed + vite build + Express :3000
 ```
 
-Requisitos · Requirements: Node.js 22 LTS, npm 10, Git.
+Na consola: **s** pára a API e o Vite (fecha as janelas `TWA-api` e `TWA-frontend`); **x** pára também o MongoDB. Os logs do Express e do Vite aparecem nessas janelas. `Ctrl+C` numa delas pára só esse processo.
+
+Ou os comandos do Caderno, à mão:
+
+```sh
+cd server
+cp .env.example .env     # Windows: copy .env.example .env
+npm install
+npm run seed
+npm run dev              # Express · http://localhost:3000
+
+cd ../client
+npm install
+npm run manage           # live Vite · http://localhost:5173 (proxy /api → :3000)
+npm run test:pokemon-api # mocked client tests (M1 + M2 criteria)
+cd ../server && npm test  # Zod, 400/404 JSON, seed files (no Mongo)
+```
+
+Desenvolvimento · Development: two processes, Vite proxies `/api` to Express (Caderno point 9).  
+Produção local · Local production: `vite build`, then `NODE_ENV=production npm start` in `server/` so the same origin serves the built app and `/api`. Caderno M2 does not ask for Atlas or a public host.
+
+Requisitos · Requirements: Node.js 22 LTS, npm 10, Git, MongoDB local.
 
 ## Estrutura · Structure
 
 ```
-client/                      frontend Vue 3 + Vite + Vue Router (M1)
-├── src/
-│   ├── main.js              createApp(App).use(router).mount('#app')
-│   ├── App.vue              navegação + <RouterView> · navigation + <RouterView>
-│   ├── router.js            uma rota por ecrã (Aula 06) · one route per screen
-│   ├── Home.vue             página inicial: tema, grupo · home page: theme, group
-│   ├── api/getJSON.js       o fetch das fichas: res.ok + JSON · the fetch from the fichas
-│   └── entities/
-│       └── items/           ENTIDADE DE EXEMPLO · EXAMPLE ENTITY (apagar depois · delete afterwards)
-│           ├── api.js       os URLs desta entidade, e só aqui · this entity's URLs, nowhere else
-│           ├── ItemsList.vue
-│           └── ItemDetail.vue
-└── public/data/items.json   dados do exemplo · example data
-server/                      API Express + MongoDB — a partir da Aula 08 (M2) · from Aula 08 (M2)
+client/src/
+├── main.js                         createApp(App).use(router).mount('#app')
+├── App.vue                         navegação + <RouterView> · navigation + <RouterView>
+├── router.js                       uma rota por ecrã · one route per screen
+├── Home.vue                        página inicial: tema, grupo · home page: theme, group
+├── useLoad.js                      loading | error | ready (Diego); o Pokémon importa-o
+├── api/getJSON.js                  fetch de Items, Moves e Abilities (Items: também POST/PUT/DELETE) · their fetch
+├── shared/api/get-json.js          fetch usado só pelo Pokémon · Pokémon fetch only
+├── features/pokemon/               pokemon.api.js + api/ + pages/ + components/ + tests/
+└── entities/
+    ├── moves/                      Pedro Silva: /move/
+    ├── items/                      Diego Vilela: /item/
+    └── abilities/                  Elber António: /ability/
+server/
+├── .env.example                    PORT e MONGODB_URI
+├── data/pokemon.json · items.json · moves.json  amostras do seed (≥ 10 cada)
+└── src/
+    ├── server.js                   listen + mongoose.connect
+    ├── app.js                      /api/pokemon · /api/items · /api/moves
+    ├── config.js                   PORT, MONGODB_URI
+    ├── errors.js · validate.js
+    └── entities/
+        ├── pokemon/                model.js, schema.js, router.js, map.js
+        ├── items/                  model.js, router.js, seed.js, move-ref.js (Diego)
+        └── moves/                  model.js, schema.js, map.js, router.js, seed.js (Pedro)
 ```
 
-**Regra: uma pasta por entidade** em `client/src/entities/<entidade>/`, com `api.js`, `<Entidade>List.vue`, `<Entidade>Detail.vue` e, no M1, `<Entidade>Form.vue`. As rotas da entidade entram no `router.js` e o link na `App.vue` — ver os comentários. · **Rule: one folder per entity** in `client/src/entities/<entity>/`, with `api.js`, `<Entity>List.vue`, `<Entity>Detail.vue` and, for M1, `<Entity>Form.vue`. The entity's routes go in `router.js` and its link in `App.vue` — see the comments there.
+**Pokémon** vive em `client/src/features/pokemon/` e `server/src/entities/pokemon/`. As rotas `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit` e `/pokemon/:id` estão no `router.js`. O cliente chama `/api/pokemon`. Items, Moves e Abilities continuam em `client/src/entities/`; Items e Moves usam `/api/items` e `/api/moves`, enquanto Abilities mantém o endpoint original. · **Pokémon** lives in `client/src/features/pokemon/` and `server/src/entities/pokemon/`. The `/pokemon`, `/pokemon/new`, `/pokemon/search`, `/pokemon/:id/edit`, and `/pokemon/:id` routes are in `router.js`. The client calls `/api/pokemon`. Items, Moves, and Abilities stay under `client/src/entities/`; Items and Moves use `/api/items` and `/api/moves`, while Abilities keeps its original endpoint.
+
+**Porquê esta forma · Why this shape**
+
+O ecrã Pokémon chama-se `*Page.vue` e a criação `PokemonCreatePage.vue`. O nome da rota continua `pokemon-new`. A entrada pública é `pokemon.api.js`. Items, Moves e Abilities não foram movidos de pasta. Os endpoints `/move/` e `/ability/` ficam nos ficheiros originais; os Items passaram para `/api/items`. O Pokémon importa `useLoad.js` tal como está. O cliente é JavaScript. O logger de desenvolvimento continua em `client/src/entities/Pokemon/api/development/log.js` e é reexportado por `app/development/index.js`. · Pokémon screens are `*Page.vue` and the create screen is `PokemonCreatePage.vue`. The route name stays `pokemon-new`. The public module is `pokemon.api.js`. Items, Moves, and Abilities were not moved to another folder. The `/move/` and `/ability/` endpoints stay in the original files; Items moved to `/api/items`. Pokémon imports `useLoad.js` as it is. The client is JavaScript. The dev logger still lives at `client/src/entities/Pokemon/api/development/log.js` and is re-exported from `app/development/index.js`.
 
 ## Calendário · Calendar
 
 | Marco · Milestone | O quê · What | Peso · Weight | Prazo · Deadline |
 |---|---|---|---|
-| **M1** | Vue sobre a API pública: lista, detalhe, formulário, routing — um ecrã por membro · Vue over the public API: list, detail, form, routing — one screen per member | 10% | dom. · Sun 08/11/2026 |
-| **M2** | API própria Node + Express + MongoDB — uma entidade por membro, com relações; o frontend passa a usá-la · your own API — one entity per member, with relations; the frontend switches to it | 15% | dom. · Sun 06/12/2026 |
+| **M1** | Vue sobre a API pública: lista, detalhe, formulário, routing, um ecrã por membro · Vue over the public API: list, detail, form, routing, one screen per member | 10% | dom. · Sun 08/11/2026 |
+| **M2** | API própria Node + Express + MongoDB, uma entidade por membro, com relações; o frontend passa a usá-la · your own API, one entity per member, with relations; the frontend switches to it | 15% | dom. · Sun 06/12/2026 |
 | **M3** | PWA + Canvas + relatório ≤ 2 páginas + apresentação no workshop de 14/01 · PWA + Canvas + report ≤ 2 pages + presentation at the 14/01 workshop | 15% | dom. · Sun 17/01/2027 |
 
 **IA generativa · Generative AI:** permitida no projeto com **declaração obrigatória** no README e no relatório (o que, onde, como foi verificado). · allowed in the project with a **mandatory declaration** in the README and the report (what, where, how it was checked).
+
+## Endpoints (Pokémon)
+
+| Método | Caminho | O quê |
+|---|---|---|
+| GET | `/api/pokemon?page=&q=` | Lista paginada. Cada linha é `{ id, name }`. `q` filtra o `name`. |
+| GET | `/api/pokemon/:id` | Um documento. `:id` é o `_id`, o `name`, ou o número da Pokédex (`pokeNumber`). |
+| POST | `/api/pokemon` | Cria; 201. Corpo do formulário. |
+| PUT | `/api/pokemon/:id` | Substitui nome, tipo, altura e peso. As estatísticas do seed mantêm-se. |
+| DELETE | `/api/pokemon/:id` | Remove; 204. |
+
+O detalhe devolve `id`, `pokeNumber`, `name`, `types`, `height`, `weight`, `sprite`, `spriteShiny`, `stats` e `statsTotal`. O mesmo schema Zod em `server/src/entities/pokemon/schema.js` valida essa resposta no servidor e no cliente. Um campo a mais, em falta, ou com o tipo errado é rejeitado. A entrada está anotada como `unknown` e a saída como o documento. `npm test` inclui essa verificação de tipos. Nesse ficheiro estão também `LIST_PAGE_SIZE` (20), `LIST_PAGE_SIZE_MAX` (50), `MAX_PAGE` (10000), os padrões do nome, do tipo, do id e do número da Pokédex, e o fator ×10 da altura e do peso. O `skip` da página está só no `router.js`. `MONGODB_URI` é lido só em `server/src/config.js`. Não inclui ability, texto de espécie, género, taxa de captura, evoluções nem fraquezas. O bloco de estatísticas só aparece quando há valores. · Detail returns `id`, `pokeNumber`, `name`, `types`, `height`, `weight`, `sprite`, `spriteShiny`, `stats`, and `statsTotal`. The same Zod schema in `server/src/entities/pokemon/schema.js` checks that response on the server and on the client. An extra field, a missing field, or a wrong type is rejected. Input is annotated as `unknown` and the return is the document. `npm test` typechecks that path. That file also defines `LIST_PAGE_SIZE` (20), `LIST_PAGE_SIZE_MAX` (50), `MAX_PAGE` (10000), the name, type, id, and Pokédex patterns, and the ×10 size factor. The page skip lives only in `router.js`. `MONGODB_URI` is read only in `server/src/config.js`. It does not include an ability, species text, gender, catch rate, evolutions, or weaknesses. The stats block appears only when values are present.
+
+O formulário envia `type` (uma string), `height` em metros e `weight` em quilogramas. O MongoDB guarda `types` (array), altura em decímetros e peso em hectogramas. A resposta pública usa `id` (string do `_id`). A lista mostra o nome formatado; a chave da rota continua a ser o `id`.
+
+## Endpoints (Moves)
+
+| Método | Caminho | O quê |
+|---|---|---|
+| GET | `/api/moves?page=&q=&limit=&pokemon=` | Lista paginada `{ count, page, pages, results }`; `q` pesquisa por nome, id MongoDB ou número original do move; `pokemon` filtra pelos moves associados ao ID MongoDB do Pokémon. Cada move inclui `pokemons: [{ id, name }]`. |
+| GET | `/api/moves/:id` | Um move, pelo `_id` MongoDB, nome ou número original. |
+| POST | `/api/moves` | Cria um move; 201 + `Location`. |
+| PUT | `/api/moves/:id` | Substitui os dados do move; 200. |
+| DELETE | `/api/moves/:id` | Remove; 204. |
+
+O cliente usa `/api/moves`; os dados persistem na coleção `moves`. O seed contém 10 exemplos, incluindo os quatro moves referenciados pelos Items. A listagem mantém paginação de 15 por página e a pesquisa devolve resultados até 1000. A relação Move → Pokémon guarda referências em `Move.pokemons`; usa `GET /api/moves?pokemon=<id>` para obter os moves associados a um Pokémon.
+
+## Endpoints (Items)
+
+| Método | Caminho | O quê |
+|---|---|---|
+| GET | `/api/items?page=&limit=&q=&pocket=` | Lista paginada `{ count, page, pageSize, results }` (20 por página, máx. 50). `q` filtra o nome (sem distinguir maiúsculas), `pocket` filtra o bolso. |
+| GET | `/api/items/:id` | Um item, com o `move` resolvido por `populate` (`{ id, name, type }`). `:id` é o `_id`. |
+| POST | `/api/items` | Cria; 201 + `Location`. |
+| PUT | `/api/items/:id` | Substitui o item; o que não vier no corpo volta ao valor por defeito. 200. |
+| DELETE | `/api/items/:id` | Remove; 204. |
+
+Erros: **400** `{ "errors": { "campo": "mensagem" } }` quando a validação falha (inclui nome repetido, bolso inválido, custo negativo, URL do sprite inválido); **404** `{ "error": "..." }` quando o id não existe, está mal formado, ou a rota não existe. Nunca HTML e nunca 500 por causa de dados inválidos.
+
+| Campo | Tipo | Regras |
+|---|---|---|
+| `name` | String | obrigatório, `trim`, 2 a 60 caracteres, único |
+| `pocket` | String | obrigatório, um de `misc`, `medicine`, `pokeballs`, `machines`, `berries`, `mail`, `battle`, `key` |
+| `category` | String | obrigatório, `trim`, até 60 caracteres |
+| `cost` | Number | obrigatório, por defeito 0, entre 0 e 999999 |
+| `effect` | String | `trim`, até 500 caracteres |
+| `sprite` | String | URL `http(s)` ou vazio |
+| `move` | ObjectId → `Move` | opcional; o move que uma TM/HM ensina |
+| `createdAt`, `updatedAt` | Date | `timestamps` do Mongoose |
+
+## O que corrigimos do M1
+
+- O formulário já não guarda em memória: o POST vai para a API do grupo e sobrevive ao F5.
+- Os identificadores da lista e do detalhe passaram a ser o `_id` do MongoDB. A pesquisa também aceita o nome e o número da Pokédex (`/pokemon/1` abre o Bulbasaur).
+- Há ecrã de edição em `/pokemon/:id/edit` e apagar no detalhe, com confirmação.
+- Os erros 400 da API aparecem ao lado do campo no mesmo `PokemonForm.vue`.
+- O Vite envia `/api` para `http://localhost:3000`.
+- Abilities no cliente não foram reescritos.
+- **Items (Diego):** o formulário já não guarda numa lista local em memória (`localStore.js` foi apagado): o POST vai para `/api/items` e o item continua lá depois do F5 e de reiniciar o servidor.
+- **Items:** há ecrã de edição em `/items/:id/edit`, que reutiliza o `ItemForm.vue`, e apagar no detalhe, com confirmação. Os erros 400 aparecem ao lado do campo e um 404 mostra "Item não encontrado" com Retry.
+- **Items:** o `getJSON` aceita `method` e `body` e os seus erros trazem `status` e `errors`; `getJSON(url)` continua a funcionar igual para Moves e Abilities.
+<!-- Diego: acrescenta aqui o que o professor apontou no M1 e o que corrigiste. -->
 
 ## Quem fez o quê · Who did what
 
 | Membro · Member | Entidade · Entity | Pasta · Folder |
 |---|---|---|
-| Tiago Leite | Pokémon | `client/src/entities/Pokemon/` |
-| Pedro Silva | Moves | `client/src/entities/moves/` |
-| Diego Vilela | Items | `client/src/entities/items/` + `client/src/useLoad.js` |
+| Tiago Leite | Pokémon | `client/src/features/pokemon/` + `server/src/entities/pokemon/` |
+| Pedro Silva | Moves | `client/src/entities/moves/` + `server/src/entities/moves/` + `server/data/moves.json` |
+| Diego Vilela | Items | `client/src/entities/items/` + `server/src/entities/items/` + `server/data/items.json` + `client/src/useLoad.js` |
 | Elber António | Abilities | `client/src/entities/abilities/` |
 
 Notas sobre Items · Notes on Items:
 - A lista da PokéAPI só devolve `name` e `url`; o `api.js` extrai o id do `url` e o detalhe vai a `/item/{id}`.
-- A API é só de leitura: o formulário guarda num store local em memória (`localStore.js`) e os itens criados aparecem na lista marcados como _local_ (perdem-se ao recarregar). No M2 o mesmo formulário passa a fazer POST à nossa API.
+- No M2 a lista, o detalhe, a criação, a edição e o apagar falam com `/api/items`. A página, a pesquisa (`q`) e o filtro de bolso (`pocket`) ficam no URL. Os ids são o `_id` do MongoDB.
+- O seed (`server/data/items.json`) tem 16 itens escritos à mão a partir da PokéAPI (12 bolas e 4 TMs); as TMs apontam para um move pelo nome.
 
 Notas sobre Abilities · Notes on Abilities:
 - A lista da PokéAPI (`/ability/?limit=20&offset=N`) só devolve `name` e `url`; o `api.js` extrai o id do `url` e o detalhe vai a `/ability/{id}`. A página fica no URL (`?page=`), por isso back, reload e links partilháveis funcionam.
@@ -107,15 +209,28 @@ Notas sobre Abilities · Notes on Abilities:
 
 ## Declaração de IA · AI declaration
 
-- **O quê · What:** Claude (Anthropic) gerou a entidade Items e o composable `useLoad`, e atualizou `router.js` e `Home.vue`.
-- **Onde · Where:** `client/src/entities/items/*`, `client/src/useLoad.js`, `client/src/router.js`, `client/src/Home.vue` e esta secção do README.
-- **Como foi verificado · How it was checked:** `npm run build` sem erros, `api.js` testada com respostas simuladas da PokéAPI e teste manual no browser (lista, página 2, detalhe, reload do detalhe, formulário em `/items/new` e botão voltar).
+**Pokémon (Tiago Leite):**
+- **O quê · What:** Grok (Cursor) implementou o M2 da entidade Pokémon: API Express em `server/src/entities/pokemon/` (`model.js`, `schema.js`, `router.js`, `map.js`), schema Zod, seed de 10 documentos, cliente `list` / `get` / `create` / `update` / `remove` sobre `/api/pokemon`, e pesquisa por `_id`, nome ou número da Pokédex. O detalhe guarda só os campos do recurso Pokémon. · Grok (Cursor) implemented Pokémon M2 on `/api/pokemon`: Express API, Zod schema, a 10-document seed, client `list` / `get` / `create` / `update` / `remove`, and lookup by document id, name, or Pokédex number. Detail stores only the Pokémon resource fields.
+- **Onde · Where:** `server/src/` (esqueleto e `entities/pokemon/`), `server/data/pokemon.json`, `client/src/features/pokemon/`, rotas Pokémon em `client/src/router.js`, proxy em `client/vite.config.js`, `scripts/manage-console.mjs`, `scripts/manage-environment.mjs`, `README.md`.
+- **Como foi verificado · How it was checked:** `npm run test:pokemon-api` (34 testes simulados a `/api/pokemon`) e `cd server && npm test` (28 testes, sem Mongo, incluindo a verificação de tipos). Com o MongoDB local: `npm run seed` (10 documentos) e `GET /api/pokemon/1` devolve Bulbasaur com tipos, altura, peso, sprites e estatísticas, sem ability nem evoluções. No browser: lista de 10, pesquisa `25` abre o Pikachu, gravar a edição mantém as estatísticas, e um create sem estatísticas não mostra esse bloco. O registo de prova foi apagado e a lista voltou a 10.
+
+**Items (Diego Vilela):**
+- **O quê · What:** Claude (Anthropic) gerou o M1 (entidade Items e composable `useLoad`) e o M2: a API Express e Mongoose de Items (model com `ref` para Move, router CRUD com `?page`, `?q` e `?pocket`, seed), `server/data/items.json`, e no cliente o `api.js`, `ItemsList`, `ItemDetail`, `ItemForm`, `ItemNew` e `ItemEdit` sobre `/api/items`. Adaptou o código ao esqueleto do servidor do Tiago e acrescentou `method` e `body` ao `getJSON`. · Claude (Anthropic) generated M1 (Items entity and `useLoad`) and M2: the Express and Mongoose Items API, the seed, and the client screens over `/api/items`, adapted to Tiago's server skeleton.
+- **Onde · Where:** `server/src/entities/items/*`, `server/data/items.json`, `client/src/entities/items/*`, `client/src/api/getJSON.js`, `client/src/useLoad.js`, uma linha em `server/src/app.js`, três em `server/src/seed.js`, uma asserção em `server/test/files.test.mjs`, `client/src/router.js` e esta secção do README.
+- **Como foi verificado · How it was checked:** `vite build` sem erros; `cd server && npm test` (28) e `npm run test:pokemon-api` (34) continuam a passar. O Claude testou o router real de Items com uma base de dados simulada (52 verificações HTTP: 200, 201, 204, 400 e 404 em JSON, id mal formado, seed duas vezes sem duplicar, populate) e o cliente no browser com o Vite (22 verificações: lista, pesquisa, filtro, detalhe, criar, editar, apagar, erros do servidor ao lado do campo, servidor em baixo). Com o MongoDB local: `npm run seed` duas vezes (16 Items, sem duplicar), `curl` a `GET /api/items` (200), `GET /api/items/abc` (404 em JSON) e a um `POST` inválido (400 com `errors`). No browser: o `tm24` mostra o move Thunderbolt, criar um item e carregar F5 mantém-no, e editar para um nome repetido mostra o erro ao lado do campo.
 
 **Moves (Pedro Silva):**
+
+**M1**
 - **Moves e integração com `main`**
-- **O quê · What:** O assistente de IA do Copilot no VS Code ajudou a atualizar a branch `moves` com as alterações da `main` e a resolver o merge, preservando a navegação e as rotas de Moves e Abilities. Também ajudou a implementar etiquetas coloridas para os tipos dos moves e uma live search por nome parcial.
+- **O quê · What:** O assistente de IA do Copilot no VS Code ajudou a atualizar a branch `moves` com as alterações da `main` e a resolver o merge, preservando a navegação e as rotas de Moves e Abilities. Também ajudou a implementar etiquetas coloridas para os tipos dos moves e uma pesquisa em tempo real por nome parcial.
 - **Onde · Where:** `client/src/App.vue`, `client/src/router.js` e `client/src/entities/moves/` (etiquetas de tipo e pesquisa em tempo real).
 - **Como foi verificado · How it was checked:** O utilizador resolveu os conflitos e concluiu o merge. `npm.cmd run build` foi executado na pasta `client` e terminou sem erros.
+
+**M2**
+- **O quê · What:** O Copilot ajudou-me a substituir, na entidade Moves, a utilização da PokéAPI por uma API própria. Também me ajudou a compreender a estrutura da API anterior, adaptar o frontend à API local e configurar as ligações entre o frontend, o Express e o MongoDB, incluindo ajustes de sintaxe e integração.
+- **Onde · Where:** `client/src/entities/moves/*`, `server/src/entities/moves/*`, `server/data/moves.json`, `server/src/app.js`, `server/src/seed.js` e os testes relacionados em `server/test/`.
+- **Como foi verificado · How it was checked:** `cd server && npm test` (35 testes), `cd client && npm run test:pokemon-api` (34 testes) e `npm run build`. Também testei a API com o MongoDB local: seed, listagem, pesquisa, detalhe, criação, atualização, remoção e a relação Item → Move com `populate`.
 
 **Abilities (Elber António):**
 - **O quê · What:** Claude (Anthropic) gerou a entidade Abilities (`api.js`, `AbilitiesList.vue`, `AbilityDetail.vue`, `AbilityForm.vue`, `AbilityNew.vue`) e acrescentou as rotas ao `router.js`, o link à `App.vue` e o link da entidade à `Home.vue`.

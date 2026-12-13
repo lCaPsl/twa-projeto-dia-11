@@ -1,35 +1,42 @@
-// entities/items/api.js — como a entidade Items fala com a PokéAPI. Só aqui há URLs.
-// How the Items entity talks to PokéAPI. URLs live only here.
-// No M2 passa a ser a nossa API Express: BASE = '/api/items'. · In M2 it becomes our Express API.
+// entities/items/api.js — como a entidade Items fala com a NOSSA API (Express + MongoDB). Só aqui há URLs.
+// How the Items entity talks to OUR API. URLs live only here. (M1 usava a PokéAPI; agora é /api/items.)
 import { getJSON } from '../../api/getJSON.js'
 
-const BASE = 'https://pokeapi.co/api/v2/item'
-export const PAGE_SIZE = 20
+const BASE = '/api/items'
 
-// A lista da PokéAPI traz só { name, url }; o id é o último segmento do url.
-// The list only has { name, url }; the id is the last segment of the url.
-const idFromUrl = (url) => url.split('/').filter(Boolean).pop()
+// Os bolsos aceites pela API (têm de bater com server/src/entities/items/model.js).
+export const POCKETS = ['misc', 'medicine', 'pokeballs', 'machines', 'berries', 'mail', 'battle', 'key']
 
-// page começa em 1. Devolve { count, results: [{ id, name }] } — a resposta é transformada aqui.
-export async function list(page = 1, signal) {
-  const offset = (page - 1) * PAGE_SIZE
-  const data = await getJSON(`${BASE}/?limit=${PAGE_SIZE}&offset=${offset}`, { signal })
-  return {
-    count: data.count,
-    results: data.results.map((r) => ({ id: idFromUrl(r.url), name: r.name })),
-  }
+// page começa em 1. Devolve { count, page, pageSize, results: [{ id, name, … }] }.
+// q (nome) e pocket são filtros opcionais, tratados no servidor.
+export function list(page = 1, { q = '', pocket = '' } = {}, signal) {
+  const params = new URLSearchParams({ page: String(page) })
+  if (q) params.set('q', q)
+  if (pocket) params.set('pocket', pocket)
+  return getJSON(`${BASE}?${params}`, { signal })
 }
 
-// Um item (a PokéAPI aceita id ou nome). Só os campos que o ecrã usa.
-export async function get(id, signal) {
-  const d = await getJSON(`${BASE}/${id}`, { signal })
-  const en = d.effect_entries?.find((e) => e.language.name === 'en')
-  return {
-    id: d.id,
-    name: d.name,
-    cost: d.cost,
-    category: d.category?.name ?? '',
-    sprite: d.sprites?.default ?? null,
-    effect: en?.short_effect ?? '',
+// Um item, com o move resolvido (item.move = { id, name, type } ou null).
+export const get = (id, signal) => getJSON(`${BASE}/${encodeURIComponent(id)}`, { signal })
+
+// draft: { name, pocket, category, cost, effect, sprite, move }. Devolve o item criado (com o seu id).
+// Um 400 lança um erro com err.errors = { campo: mensagem }, que o formulário mostra ao lado do campo.
+export const create = (draft) => getJSON(BASE, { method: 'POST', body: draft })
+
+export const update = (id, draft) =>
+  getJSON(`${BASE}/${encodeURIComponent(id)}`, { method: 'PUT', body: draft })
+
+export const remove = (id) => getJSON(`${BASE}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+
+// Para o <select> do move no formulário. Vem da API do Pedro (Moves): GET /api/moves.
+// Devolve [{ id, name }]; se a API de Moves não responder, devolve [] e o formulário continua a funcionar.
+export async function listMoves(signal) {
+  try {
+    const data = await getJSON('/api/moves?limit=100', { signal })
+    const rows = Array.isArray(data) ? data : (data.results ?? data.items ?? [])
+    return rows.map((m) => ({ id: m.id ?? m._id, name: m.name }))
+  } catch (err) {
+    if (err.name === 'AbortError') throw err
+    return []
   }
 }
