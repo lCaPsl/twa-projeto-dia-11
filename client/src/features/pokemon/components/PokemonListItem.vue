@@ -1,5 +1,5 @@
 <script setup>
-// One row on the Pokémon list. The route key stays the document id.
+// One row on the Pokémon list. The route key is the Pokémon name.
 defineOptions({ name: 'PokemonListItem' })
 
 import { formatName } from '../pokemon.api.js'

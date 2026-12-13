@@ -29,7 +29,7 @@ async function handleSave(draft) {
   formError.value = ''
   try {
     const saved = await update(id.value, draft)
-    router.push({ name: 'pokemon-detail', params: { id: saved.id } })
+    router.push({ name: 'pokemon-detail', params: { id: saved.name } })
   } catch (err) {
     if (err?.errors && typeof err.errors === 'object') serverErrors.value = err.errors
     else formError.value = err?.message || 'Could not save'

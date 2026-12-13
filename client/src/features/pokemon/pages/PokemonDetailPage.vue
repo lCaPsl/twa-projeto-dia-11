@@ -2,7 +2,7 @@
 // PokemonDetailPage.vue: simple detail layout (nav palette, no fill backgrounds).
 defineOptions({ name: 'PokemonDetailPage' })
 
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useLoad } from '../../../useLoad.js'
 import {
@@ -14,6 +14,7 @@ import {
   loadFailure,
   remove,
 } from '../pokemon.api.js'
+import { getMovesItemsAbilities } from '../api/get-moves-items-abilities.js'
 import { createLogger } from '../../../app/development/index.js'
 
 const log = createLogger('PokemonDetail')
@@ -22,14 +23,29 @@ const route = useRoute()
 const router = useRouter()
 const id = computed(() => route.params.id)
 const deleteError = ref('')
+const requestKey = ref(String(route.params.id ?? ''))
+const canonicalName = ref('')
+
+watch(id, (next) => {
+  const value = String(next ?? '')
+  if (!value || value === requestKey.value || value === canonicalName.value) return
+  canonicalName.value = ''
+  requestKey.value = value
+})
 
 const { status, error, data: pokemon, reload } = useLoad(async (signal) => {
-  const key = id.value
+  const key = requestKey.value
   log.log('ui:detail-load', { path: route.fullPath, id: key })
   try {
     const result = await get(key, { signal })
+    const linked = await getMovesItemsAbilities([{ id: result.id, name: result.name }], signal)
+    const row = linked[result.id] ?? { moves: [], abilities: [], items: [] }
     log.log('ui:detail-ready', { id: result.id, name: result.name })
-    return result
+    canonicalName.value = result.name
+    if (String(route.params.id ?? '') !== result.name) {
+      router.replace({ name: 'pokemon-detail', params: { id: result.name } })
+    }
+    return { ...result, moves: row.moves, abilities: row.abilities, items: row.items }
   } catch (err) {
     const message = loadFailure(err, signal)
     if (message == null) {
@@ -40,7 +56,7 @@ const { status, error, data: pokemon, reload } = useLoad(async (signal) => {
     log.error('ui:detail-error', text)
     throw new Error(text)
   }
-}, id)
+}, requestKey)
 
 const hasStats = computed(() => (pokemon.value?.stats ?? []).some((stat) => stat.value != null))
 
@@ -84,7 +100,7 @@ async function handleDelete() {
           <span v-for="t in pokemon.types" :key="t" class="tag">{{ formatName(t) }}</span>
         </div>
         <p class="actions">
-          <RouterLink :to="{ name: 'pokemon-edit', params: { id: pokemon.id } }">Edit</RouterLink>
+          <RouterLink :to="{ name: 'pokemon-edit', params: { id: pokemon.name } }">Edit</RouterLink>
           ·
           <button type="button" class="linkish" @click="handleDelete">Delete</button>
         </p>
@@ -93,6 +109,30 @@ async function handleDelete() {
         <dl class="attrs">
           <dt>Height</dt><dd>{{ heightMeters(pokemon.height) }}</dd>
           <dt>Weight</dt><dd>{{ weightKg(pokemon.weight) }}</dd>
+          <dt>Moves</dt>
+          <dd>
+            <template v-for="(move, index) in pokemon.moves" :key="move.id">
+              <span v-if="index">, </span>
+              <RouterLink :to="{ name: 'move-detail', params: { id: move.id } }">{{ formatName(move.name) }}</RouterLink>
+            </template>
+            <template v-if="!pokemon.moves.length">—</template>
+          </dd>
+          <dt>Abilities</dt>
+          <dd>
+            <template v-for="(ability, index) in pokemon.abilities" :key="ability.id">
+              <span v-if="index">, </span>
+              <RouterLink :to="{ name: 'ability-detail', params: { id: ability.id } }">{{ formatName(ability.name) }}</RouterLink>
+            </template>
+            <template v-if="!pokemon.abilities.length">—</template>
+          </dd>
+          <dt>Items</dt>
+          <dd>
+            <template v-for="(item, index) in pokemon.items" :key="item.id">
+              <span v-if="index">, </span>
+              <RouterLink :to="{ name: 'item-detail', params: { id: item.id } }">{{ formatName(item.name) }}</RouterLink>
+            </template>
+            <template v-if="!pokemon.items.length">—</template>
+          </dd>
         </dl>
       </div>
     </header>

@@ -99,7 +99,7 @@ const rangeLabel = computed(() => {
       <PokemonListItem
         v-for="pokemon in pokemons"
         :key="pokemon.id ?? pokemon.name"
-        :id="pokemon.id ?? pokemon.name"
+        :id="pokemon.name || pokemon.id"
         :name="pokemon.name"
       />
     </ul>
